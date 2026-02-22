@@ -50,42 +50,54 @@ const updateAttendanceSchema = z.object({
 
 // All routes require authentication
 router.use(protect);
-router.use(authorize(UserRole.PRINCIPAL, UserRole.TEACHER));
 
-// Attendance marking
+// Attendance marking (PRINCIPAL and TEACHER only)
 router.post('/',
+  authorize(UserRole.PRINCIPAL, UserRole.TEACHER),
   validate(markAttendanceSchema),
   AttendanceController.markAttendance
 );
 
 router.post('/bulk',
+  authorize(UserRole.PRINCIPAL, UserRole.TEACHER),
   validate(bulkAttendanceSchema),
   AttendanceController.markBulkAttendance
 );
 
-// Attendance retrieval
+// Attendance retrieval – students can view their own records
 router.get('/class/:classId/:section',
+  authorize(UserRole.PRINCIPAL, UserRole.TEACHER),
   AttendanceController.getClassAttendance
 );
 
 router.get('/student/:studentId',
+  authorize(UserRole.PRINCIPAL, UserRole.TEACHER, UserRole.STUDENT),
   AttendanceController.getStudentAttendance
 );
 
 router.get('/student/:studentId/stats',
+  authorize(UserRole.PRINCIPAL, UserRole.TEACHER, UserRole.STUDENT),
   AttendanceController.getAttendanceStats
 );
 
 router.get('/report/:classId/:section',
+  authorize(UserRole.PRINCIPAL, UserRole.TEACHER),
   AttendanceController.getMonthlyReport
 );
 
+router.get('/student/:studentId/report',
+  authorize(UserRole.PRINCIPAL, UserRole.TEACHER, UserRole.STUDENT),
+  AttendanceController.downloadAttendanceReport
+);
+
 router.get('/summary/today',
+  authorize(UserRole.PRINCIPAL, UserRole.TEACHER),
   AttendanceController.getTodaySummary
 );
 
-// Attendance updates
+// Attendance updates (PRINCIPAL and TEACHER only)
 router.put('/:id',
+  authorize(UserRole.PRINCIPAL, UserRole.TEACHER),
   validate(updateAttendanceSchema),
   AttendanceController.updateAttendance
 );

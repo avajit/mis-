@@ -1,0 +1,2 @@
+﻿MongoDB Connected: localhost
+Attempting login for: student10_1@school.com

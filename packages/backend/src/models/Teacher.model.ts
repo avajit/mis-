@@ -2,7 +2,7 @@ import mongoose, { Schema } from 'mongoose';
 import { User } from './User.model';
 import { ITeacher } from '../types';
 
-export interface ITeacherDocument extends ITeacher, mongoose.Document {}
+export interface ITeacherDocument extends ITeacher, mongoose.Document { }
 
 const assignedClassSchema = new Schema({
   class: {
@@ -25,7 +25,6 @@ const teacherSchema = new Schema<ITeacherDocument>(
   {
     teacherId: {
       type: String,
-      required: [true, 'Teacher ID is required'],
       unique: true,
       uppercase: true,
     },
@@ -83,7 +82,7 @@ const teacherSchema = new Schema<ITeacherDocument>(
       type: String,
       required: [true, 'Pincode is required'],
       validate: {
-        validator: function(v: string) {
+        validator: function (v: string) {
           return /^[0-9]{6}$/.test(v);
         },
         message: 'Please enter a valid 6-digit pincode',
@@ -93,7 +92,7 @@ const teacherSchema = new Schema<ITeacherDocument>(
       type: String,
       required: [true, 'Emergency contact is required'],
       validate: {
-        validator: function(v: string) {
+        validator: function (v: string) {
           return /^[0-9]{10}$/.test(v);
         },
         message: 'Please enter a valid 10-digit phone number',
@@ -105,7 +104,7 @@ const teacherSchema = new Schema<ITeacherDocument>(
     panCard: {
       type: String,
       validate: {
-        validator: function(v: string) {
+        validator: function (v: string) {
           return /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(v);
         },
         message: 'Please enter a valid PAN card number',
@@ -119,13 +118,12 @@ const teacherSchema = new Schema<ITeacherDocument>(
   }
 );
 
-teacherSchema.index({ teacherId: 1 });
 teacherSchema.index({ 'assignedClasses.class': 1 });
 teacherSchema.index({ subjects: 1 });
 teacherSchema.index({ fullName: 'text' });
 
 // Auto-generate teacher ID
-teacherSchema.pre('save', async function(next) {
+teacherSchema.pre('save', async function (next) {
   if (!this.teacherId) {
     const count = await Teacher.countDocuments() + 1;
     this.teacherId = `TCH${count.toString().padStart(4, '0')}`;

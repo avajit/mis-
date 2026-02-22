@@ -100,7 +100,7 @@ export const authorize = (...roles: UserRole[]) => {
   };
 };
 
-// Session timeout middleware (5 minutes)
+// Session timeout middleware (30 minutes, configurable via SESSION_EXPIRE env var)
 export const sessionTimeout = asyncHandler(async (
   req: Request,
   _res: Response,
@@ -108,7 +108,7 @@ export const sessionTimeout = asyncHandler(async (
 ) => {
   if (req.session?.lastActivity) {
     const now = Date.now();
-    const timeout = 5 * 60 * 1000; // 5 minutes
+    const timeout = config.sessionExpire || 30 * 60 * 1000; // 30 minutes default
 
     if (now - req.session.lastActivity > timeout) {
       // Session expired

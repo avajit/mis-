@@ -2,13 +2,12 @@ import mongoose, { Schema } from 'mongoose';
 import { User } from './User.model';
 import { IStudent } from '../types';
 
-export interface IStudentDocument extends IStudent, mongoose.Document {}
+export interface IStudentDocument extends IStudent, mongoose.Document { }
 
 const studentSchema = new Schema<IStudentDocument>(
   {
     studentId: {
       type: String,
-      required: [true, 'Student ID is required'],
       unique: true,
       uppercase: true,
     },
@@ -22,7 +21,7 @@ const studentSchema = new Schema<IStudentDocument>(
       type: Date,
       required: [true, 'Date of birth is required'],
       validate: {
-        validator: function(v: Date) {
+        validator: function (v: Date) {
           const age = new Date().getFullYear() - v.getFullYear();
           return age >= 3 && age <= 20;
         },
@@ -51,7 +50,7 @@ const studentSchema = new Schema<IStudentDocument>(
       type: String,
       required: [true, 'Pincode is required'],
       validate: {
-        validator: function(v: string) {
+        validator: function (v: string) {
           return /^[0-9]{6}$/.test(v);
         },
         message: 'Please enter a valid 6-digit pincode',
@@ -72,7 +71,7 @@ const studentSchema = new Schema<IStudentDocument>(
       type: String,
       required: [true, 'Parent phone is required'],
       validate: {
-        validator: function(v: string) {
+        validator: function (v: string) {
           return /^[0-9]{10}$/.test(v);
         },
         message: 'Please enter a valid 10-digit phone number',
@@ -85,7 +84,7 @@ const studentSchema = new Schema<IStudentDocument>(
       type: String,
       required: [true, 'Emergency contact is required'],
       validate: {
-        validator: function(v: string) {
+        validator: function (v: string) {
           return /^[0-9]{10}$/.test(v);
         },
         message: 'Please enter a valid 10-digit phone number',
@@ -113,7 +112,6 @@ const studentSchema = new Schema<IStudentDocument>(
       type: Number,
       required: [true, 'Roll number is required'],
       min: [1, 'Roll number must be at least 1'],
-      max: [100, 'Roll number cannot exceed 100'],
     },
     admissionDate: {
       type: Date,
@@ -138,7 +136,7 @@ const studentSchema = new Schema<IStudentDocument>(
 );
 
 // Virtual for age
-studentSchema.virtual('age').get(function() {
+studentSchema.virtual('age').get(function () {
   const today = new Date();
   const birthDate = new Date(this.dateOfBirth);
   let age = today.getFullYear() - birthDate.getFullYear();
@@ -151,13 +149,12 @@ studentSchema.virtual('age').get(function() {
 
 // Compound unique constraint
 studentSchema.index({ class: 1, section: 1, rollNumber: 1 }, { unique: true });
-studentSchema.index({ studentId: 1 });
 studentSchema.index({ parentEmail: 1 });
 studentSchema.index({ parentPhone: 1 });
 studentSchema.index({ fullName: 'text' });
 
 // Auto-generate student ID if not provided
-studentSchema.pre('save', async function(next) {
+studentSchema.pre('save', async function (next) {
   if (!this.studentId) {
     const year = new Date().getFullYear().toString().slice(-2);
     const count = await Student.countDocuments() + 1;

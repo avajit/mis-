@@ -1,6 +1,10 @@
 import { Request, Response } from 'express';
+import mongoose from 'mongoose';
+import { Class } from '../models/Class.model';
 import { AttendanceService } from '../services/attendance.service';
 import { Attendance } from '../models/Attendance.model';
+import { Student } from '../models/Student.model';
+import { ReportService } from '../services/report.service';
 import { asyncHandler } from '../utils/asyncHandler';
 import { ApiError } from '../utils/ApiError';
 import { AttendanceStatus } from '../types';
@@ -11,6 +15,15 @@ export class AttendanceController {
 
     if (!studentId || !classId || !section || !date || !status) {
       throw new ApiError(400, 'Missing required fields');
+    }
+
+    // Restriction: Only Class Teacher or Principal
+    const user = (req as any).user;
+    if (user.role === 'teacher') {
+      const targetClass = await Class.findById(classId);
+      if (!targetClass || targetClass.classTeacher.toString() !== user._id.toString()) {
+        throw new ApiError(403, 'You are only authorized to mark attendance for your assigned class');
+      }
     }
 
     const attendance = await AttendanceService.markAttendance(
@@ -41,6 +54,15 @@ export class AttendanceController {
       throw new ApiError(400, 'Missing required fields or attendance data');
     }
 
+    // Restriction: Only Class Teacher or Principal
+    const user = (req as any).user;
+    if (user.role === 'teacher') {
+      const targetClass = await Class.findById(classId);
+      if (!targetClass || targetClass.classTeacher.toString() !== user._id.toString()) {
+        throw new ApiError(403, 'You are only authorized to mark attendance for your assigned class');
+      }
+    }
+
     const result = await AttendanceService.markBulkAttendance(
       attendanceData,
       classId,
@@ -53,8 +75,8 @@ export class AttendanceController {
     res.status(201).json({
       success: true,
       statusCode: 201,
-      message: result.errors.length 
-        ? 'Attendance marked with some errors' 
+      message: result.errors.length
+        ? 'Attendance marked with some errors'
         : 'All attendance marked successfully',
       data: {
         successful: result.results,
@@ -136,7 +158,7 @@ export class AttendanceController {
       stats = await AttendanceService.getStudentAttendanceReport(studentId, academicYear as string);
     } else {
       const aggregation = await Attendance.aggregate([
-        { $match: { student: studentId } },
+        { $match: { student: new mongoose.Types.ObjectId(studentId) } },
         {
           $group: {
             _id: null,
@@ -208,7 +230,7 @@ export class AttendanceController {
     const { status, remarks, lateMinutes } = req.body;
 
     const attendance = await Attendance.findById(id);
-    
+
     if (!attendance) {
       throw new ApiError(404, 'Attendance record not found');
     }
@@ -217,7 +239,7 @@ export class AttendanceController {
     attendance.remarks = remarks !== undefined ? remarks : attendance.remarks;
     attendance.lateMinutes = lateMinutes !== undefined ? lateMinutes : attendance.lateMinutes;
     attendance.markedBy = (req as any).user._id;
-    
+
     await attendance.save();
 
     res.status(200).json({
@@ -272,6 +294,28 @@ export class AttendanceController {
       data: formatted,
       timestamp: new Date().toISOString(),
     });
+  });
+
+  static downloadAttendanceReport = asyncHandler(async (req: Request, res: Response) => {
+    const { studentId } = req.params;
+    const { academicYear = '2024-2025' } = req.query;
+
+    const student = await Student.findById(studentId).populate('class', 'className');
+    if (!student) {
+      throw new ApiError(404, 'Student not found');
+    }
+
+    const attendance = await AttendanceService.getStudentAttendanceReport(studentId, academicYear as string);
+
+    const pdfBuffer = await ReportService.generateAttendanceReport(
+      student as any,
+      attendance,
+      academicYear as string
+    );
+
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename=attendance_report_${student.studentId}.pdf`);
+    res.send(pdfBuffer);
   });
 }
 

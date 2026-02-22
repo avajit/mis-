@@ -131,8 +131,8 @@ export class StudentService {
       event: EventType.DELETE,
       resource: 'student',
       resourceId: studentId,
-      ip: req.ip || req.socket.remoteAddress,
-      userAgent: req.headers['user-agent'],
+      ip: req.ip || req.socket?.remoteAddress || 'unknown',
+      userAgent: req.headers['user-agent'] || 'unknown',
     });
 
     await Notification.create({
@@ -313,8 +313,8 @@ export class StudentService {
           rollNumber: newRollNumber,
         },
       },
-      ip: req.ip || req.socket.remoteAddress,
-      userAgent: req.headers['user-agent'],
+      ip: req.ip || req.socket?.remoteAddress || 'unknown',
+      userAgent: req.headers['user-agent'] || 'unknown',
     });
 
     // Create notification
@@ -335,7 +335,7 @@ export class StudentService {
     endDate?: Date
   ): Promise<any> {
     const match: any = { student: studentId };
-    
+
     if (startDate && endDate) {
       match.date = {
         $gte: startDate,

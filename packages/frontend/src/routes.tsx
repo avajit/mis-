@@ -12,6 +12,16 @@ const StudentsPage = lazy(() => import('./pages/StudentsPage'));
 const AttendancePage = lazy(() => import('./pages/AttendancePage'));
 const StudentProfilePage = lazy(() => import('./pages/StudentProfilePage'));
 const ClassesPage = lazy(() => import('./pages/ClassesPage'));
+const TeachersPage = lazy(() => import('./pages/TeachersPage'));
+const AssignmentsPage = lazy(() => import('./pages/AssignmentsPage'));
+const ResultsPage = lazy(() => import('./pages/ResultsPage'));
+const TimetablePage = lazy(() => import('./pages/TimetablePage'));
+const DownloadsPage = lazy(() => import('./pages/DownloadsPage'));
+const ManageAssignments = lazy(() => import('./pages/ManageAssignments'));
+const RecordResults = lazy(() => import('./pages/RecordResults'));
+const AcademicCalendar = lazy(() => import('./pages/AcademicCalendar'));
+const ManageTimetable = lazy(() => import('./pages/ManageTimetable'));
+const ManageMaterials = lazy(() => import('./pages/ManageMaterials'));
 
 // Protected route wrapper
 const ProtectedRoute = ({ children, allowedRoles }: { children: React.ReactNode, allowedRoles: UserRole[] }) => {
@@ -67,7 +77,7 @@ const router = createBrowserRouter([
       {
         path: 'students/:id',
         element: (
-          <ProtectedRoute allowedRoles={[UserRole.PRINCIPAL, UserRole.TEACHER]}>
+          <ProtectedRoute allowedRoles={[UserRole.PRINCIPAL, UserRole.TEACHER, UserRole.STUDENT]}>
             <Suspense fallback={<LoadingSpinner />}>
               <StudentProfilePage />
             </Suspense>
@@ -75,9 +85,19 @@ const router = createBrowserRouter([
         ),
       },
       {
-        path: 'attendance',
+        path: 'teachers',
         element: (
           <ProtectedRoute allowedRoles={[UserRole.PRINCIPAL, UserRole.TEACHER]}>
+            <Suspense fallback={<LoadingSpinner />}>
+              <TeachersPage />
+            </Suspense>
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'attendance',
+        element: (
+          <ProtectedRoute allowedRoles={[UserRole.PRINCIPAL, UserRole.TEACHER, UserRole.STUDENT]}>
             <Suspense fallback={<LoadingSpinner />}>
               <AttendancePage />
             </Suspense>
@@ -90,6 +110,96 @@ const router = createBrowserRouter([
           <ProtectedRoute allowedRoles={[UserRole.PRINCIPAL]}>
             <Suspense fallback={<LoadingSpinner />}>
               <ClassesPage />
+            </Suspense>
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'assignments',
+        element: (
+          <ProtectedRoute allowedRoles={[UserRole.PRINCIPAL, UserRole.TEACHER, UserRole.STUDENT]}>
+            <Suspense fallback={<LoadingSpinner />}>
+              <AssignmentsPage />
+            </Suspense>
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'results',
+        element: (
+          <ProtectedRoute allowedRoles={[UserRole.PRINCIPAL, UserRole.TEACHER, UserRole.STUDENT]}>
+            <Suspense fallback={<LoadingSpinner />}>
+              <ResultsPage />
+            </Suspense>
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'timetable',
+        element: (
+          <ProtectedRoute allowedRoles={[UserRole.PRINCIPAL, UserRole.TEACHER, UserRole.STUDENT]}>
+            <Suspense fallback={<LoadingSpinner />}>
+              <TimetablePage />
+            </Suspense>
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'downloads',
+        element: (
+          <ProtectedRoute allowedRoles={[UserRole.PRINCIPAL, UserRole.TEACHER, UserRole.STUDENT]}>
+            <Suspense fallback={<LoadingSpinner />}>
+              <DownloadsPage />
+            </Suspense>
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'assignments/manage',
+        element: (
+          <ProtectedRoute allowedRoles={[UserRole.PRINCIPAL, UserRole.TEACHER]}>
+            <Suspense fallback={<LoadingSpinner />}>
+              <ManageAssignments />
+            </Suspense>
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'results/manage',
+        element: (
+          <ProtectedRoute allowedRoles={[UserRole.PRINCIPAL, UserRole.TEACHER]}>
+            <Suspense fallback={<LoadingSpinner />}>
+              <RecordResults />
+            </Suspense>
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'calendar',
+        element: (
+          <ProtectedRoute allowedRoles={[UserRole.PRINCIPAL, UserRole.TEACHER, UserRole.STUDENT]}>
+            <Suspense fallback={<LoadingSpinner />}>
+              <AcademicCalendar />
+            </Suspense>
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'timetable/manage',
+        element: (
+          <ProtectedRoute allowedRoles={[UserRole.PRINCIPAL, UserRole.TEACHER]}>
+            <Suspense fallback={<LoadingSpinner />}>
+              <ManageTimetable />
+            </Suspense>
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'materials/manage',
+        element: (
+          <ProtectedRoute allowedRoles={[UserRole.PRINCIPAL, UserRole.TEACHER]}>
+            <Suspense fallback={<LoadingSpinner />}>
+              <ManageMaterials />
             </Suspense>
           </ProtectedRoute>
         ),

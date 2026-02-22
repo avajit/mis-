@@ -3,7 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { School, LogIn } from 'lucide-react';
+// Added Eye and EyeOff for the show/hide password toggle.
+// lucide-react is already a project dependency — no new packages required.
+import { School, LogIn, Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 const loginSchema = z.object({
@@ -18,6 +20,8 @@ const LoginPage: React.FC = () => {
   const navigate = useNavigate();
   const [error, setError] = useState<string>('');
   const [isLoading, setIsLoading] = useState(false);
+  // Tracks whether the password field is in plaintext mode
+  const [showPassword, setShowPassword] = useState(false);
 
   const {
     register,
@@ -30,7 +34,7 @@ const LoginPage: React.FC = () => {
   const onSubmit = async (data: LoginFormData) => {
     setIsLoading(true);
     setError('');
-    
+
     try {
       await login(data.email, data.password);
       navigate('/');
@@ -82,14 +86,32 @@ const LoginPage: React.FC = () => {
             <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-2">
               Password
             </label>
-            <input
-              id="password"
-              type="password"
-              {...register('password')}
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-              placeholder="••••••••"
-              disabled={isLoading}
-            />
+            {/* Relative wrapper so the toggle button can sit inside the input border */}
+            <div className="relative">
+              {/* type toggles between 'password' and 'text' based on showPassword state */}
+              <input
+                id="password"
+                type={showPassword ? 'text' : 'password'}
+                {...register('password')}
+                className="w-full px-4 py-3 pr-11 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                placeholder="••••••••"
+                disabled={isLoading}
+              />
+              {/* Show/hide password toggle button — uses already-installed lucide-react icons */}
+              <button
+                type="button"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                onClick={() => setShowPassword((prev) => !prev)}
+                className="absolute inset-y-0 right-0 flex items-center px-3 text-gray-400 hover:text-gray-600 focus:outline-none"
+                tabIndex={-1}
+              >
+                {showPassword ? (
+                  <EyeOff className="h-5 w-5" aria-hidden="true" />
+                ) : (
+                  <Eye className="h-5 w-5" aria-hidden="true" />
+                )}
+              </button>
+            </div>
             {errors.password && (
               <p className="mt-2 text-sm text-red-600">{errors.password.message}</p>
             )}
@@ -112,7 +134,7 @@ const LoginPage: React.FC = () => {
               </div>
               <div className="bg-gray-50 p-2 rounded">
                 <p className="font-medium">Student</p>
-                <p className="text-xs text-gray-500">student1@school.com</p>
+                <p className="text-xs text-gray-500">student10_1@school.com</p>
                 <p className="text-xs text-gray-500">password123</p>
               </div>
             </div>

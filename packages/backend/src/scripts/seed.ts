@@ -1,4 +1,6 @@
-import bcrypt from 'bcryptjs';
+// bcrypt import removed — the User model's pre('save') hook handles hashing.
+// Passing plain-text passwords to Teacher.create() / Student.create() is correct;
+// the hook fires once and produces a single valid hash.
 import dotenv from 'dotenv';
 import { User } from '../models/User.model';
 import { Student } from '../models/Student.model';
@@ -19,13 +21,19 @@ const seedDatabase = async (): Promise<void> => {
 
     console.log('🗑️  Cleared existing data...');
 
-    // Hash password
-    const hashedPassword = await bcrypt.hash('password123', 12);
+    // Use plain-text password for Mongoose create() calls.
+    // The User schema's pre('save') hook will bcrypt-hash it exactly once.
+    // (The Principal is inserted via collection.insertOne which bypasses hooks,
+    //  so its password is hashed manually here instead.)
+    const { hash } = await import('bcryptjs');
+    const hashedForPrincipal = await hash('password123', 12);
+    const plainPassword = 'password123';
 
     // Create Principal (insert directly to avoid discriminator requirement)
+    // Principal uses insertOne (bypasses Mongoose hooks) so we manually hash
     await User.collection.insertOne({
       email: 'principal@school.com',
-      password: hashedPassword,
+      password: hashedForPrincipal,
       role: UserRole.PRINCIPAL,
       phone: '9876543210',
       isActive: true,
@@ -39,7 +47,7 @@ const seedDatabase = async (): Promise<void> => {
     const teachers = await Teacher.create([
       {
         email: 'teacher1@school.com',
-        password: hashedPassword,
+        password: plainPassword,
         role: UserRole.TEACHER,
         teacherId: 'TCH1001',
         fullName: 'Rajesh Kumar',
@@ -59,7 +67,7 @@ const seedDatabase = async (): Promise<void> => {
       },
       {
         email: 'teacher2@school.com',
-        password: hashedPassword,
+        password: plainPassword,
         role: UserRole.TEACHER,
         teacherId: 'TCH1002',
         fullName: 'Priya Sharma',
@@ -79,7 +87,7 @@ const seedDatabase = async (): Promise<void> => {
       },
       {
         email: 'teacher3@school.com',
-        password: hashedPassword,
+        password: plainPassword,
         role: UserRole.TEACHER,
         teacherId: 'TCH1003',
         fullName: 'Amit Patel',
@@ -157,19 +165,19 @@ const seedDatabase = async (): Promise<void> => {
       { class: classes[0]._id, section: 'A', subject: 'Mathematics' },
       { class: classes[1]._id, section: 'A', subject: 'Mathematics' }
     );
-    
+
     teachers[1].assignedClasses.push(
       { class: classes[0]._id, section: 'A', subject: 'English' },
       { class: classes[1]._id, section: 'A', subject: 'English' },
       { class: classes[2]._id, section: 'A', subject: 'English' }
     );
-    
+
     teachers[2].assignedClasses.push(
       { class: classes[0]._id, section: 'A', subject: 'Science' },
       { class: classes[1]._id, section: 'A', subject: 'Science' },
       { class: classes[2]._id, section: 'A', subject: 'Science' }
     );
-    
+
     await Promise.all(teachers.map(teacher => teacher.save()));
     console.log('✅ Teachers assigned to classes');
 
@@ -182,7 +190,7 @@ const seedDatabase = async (): Promise<void> => {
 
       class10Students.push({
         email: `student10_${i}@school.com`,
-        password: hashedPassword,
+        password: plainPassword,
         role: UserRole.STUDENT,
         studentId,
         fullName: `Student 10-${i}`,
@@ -195,7 +203,7 @@ const seedDatabase = async (): Promise<void> => {
         parentName: `Parent ${i}`,
         parentEmail: `parent10_${i}@gmail.com`,
         parentPhone: `98765${i.toString().padStart(5, '0')}`,
-        emergencyContact: `98765${(i+20).toString().padStart(5, '0')}`,
+        emergencyContact: `98765${(i + 20).toString().padStart(5, '0')}`,
         class: classes[0]._id,
         section,
         rollNumber,
@@ -217,7 +225,7 @@ const seedDatabase = async (): Promise<void> => {
 
       class9Students.push({
         email: `student9_${i}@school.com`,
-        password: hashedPassword,
+        password: plainPassword,
         role: UserRole.STUDENT,
         studentId,
         fullName: `Student 9-${i}`,
@@ -230,7 +238,7 @@ const seedDatabase = async (): Promise<void> => {
         parentName: `Parent 9-${i}`,
         parentEmail: `parent9_${i}@gmail.com`,
         parentPhone: `98766${i.toString().padStart(5, '0')}`,
-        emergencyContact: `98766${(i+20).toString().padStart(5, '0')}`,
+        emergencyContact: `98766${(i + 20).toString().padStart(5, '0')}`,
         class: classes[1]._id,
         section,
         rollNumber,

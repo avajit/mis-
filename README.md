@@ -1,4 +1,4 @@
-# School MIS — monorepo
+s# School MIS — monorepo
 
 Quick setup & safe GitHub publish instructions ✅
 

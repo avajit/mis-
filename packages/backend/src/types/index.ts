@@ -53,6 +53,11 @@ export enum EventType {
   UPDATE = 'update',
   DELETE = 'delete',
   VIEW = 'view',
+  // Calendar Event Types
+  HOLIDAY = 'holiday',
+  EXAM = 'exam',
+  EVENT = 'event',
+  VACATION = 'vacation',
 }
 
 // ====================
@@ -195,6 +200,78 @@ export interface INotification {
   expiresAt?: Date;
   createdAt: Date;
   updatedAt: Date;
+}
+
+export interface IAssignment {
+  title: string;
+  description: string;
+  class: mongoose.Types.ObjectId;
+  className?: string;
+  section: string;
+  subject: string;
+  teacher: mongoose.Types.ObjectId;
+  teacherName?: string;
+  dueDate: Date;
+  attachments: string[];
+  status: 'active' | 'archived';
+  createdAt?: Date;
+  updatedAt?: Date;
+}
+
+export interface IResult {
+  student: mongoose.Types.ObjectId;
+  studentName?: string;
+  subject: string;
+  examName: string;
+  marksObtained: number;
+  totalMarks: number;
+  grade: string;
+  academicYear: string;
+  remarks?: string;
+  createdAt?: Date;
+  updatedAt?: Date;
+}
+
+export interface ITimetable {
+  class: mongoose.Types.ObjectId;
+  className?: string;
+  section: string;
+  dayOfWeek: 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday';
+  periods: Array<{
+    time: string;
+    subject: string;
+    teacher: mongoose.Types.ObjectId;
+    teacherName?: string;
+  }>;
+  createdAt?: Date;
+  updatedAt?: Date;
+}
+
+export interface IMaterial {
+  title: string;
+  description: string;
+  fileUrl: string;
+  class: mongoose.Types.ObjectId;
+  className?: string;
+  subject: string;
+  teacher: mongoose.Types.ObjectId;
+  teacherName?: string;
+  uploadDate: Date;
+  createdAt?: Date;
+  updatedAt?: Date;
+}
+
+export interface IEvent {
+  title: string;
+  description?: string;
+  type: string; // holiday, exam, event, vacation
+  startDate: Date;
+  endDate: Date;
+  isAllDay: boolean;
+  createdBy: mongoose.Types.ObjectId;
+  academicYear: string;
+  createdAt?: Date;
+  updatedAt?: Date;
 }
 
 export interface IAuditLog {

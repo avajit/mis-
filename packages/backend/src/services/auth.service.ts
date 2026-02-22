@@ -22,6 +22,7 @@ export class AuthService {
       .select('+password +loginAttempts +lockUntil');
 
     if (!user) {
+      console.log(`[AUTH] Login failed: User not found (${email})`);
       throw new Error('Invalid credentials');
     }
 
@@ -40,15 +41,16 @@ export class AuthService {
 
     // Verify password
     const isPasswordValid = await user.comparePassword(password);
-    
+
     if (!isPasswordValid) {
       await user.incrementLoginAttempts();
       const remainingAttempts = this.MAX_LOGIN_ATTEMPTS - (user.loginAttempts || 0);
-      
+
       if (remainingAttempts <= 0) {
         throw new Error('Account is locked. Try again after 30 minutes');
       }
-      
+
+      console.log(`[AUTH] Login failed: Invalid password for ${email}. Remaining attempts: ${remainingAttempts}`);
       throw new Error(`Invalid credentials. ${remainingAttempts} attempts remaining`);
     }
 
@@ -60,6 +62,8 @@ export class AuthService {
     user.lastActive = new Date();
     await user.save();
 
+    console.log(`[AUTH] Login successful for user: ${user.email} (${user.role})`);
+
     // Generate tokens
     const token = this.generateToken(user.id);
     const refreshToken = this.generateRefreshToken(user.id);
@@ -67,27 +71,28 @@ export class AuthService {
     // Get user details based on role
     let userDetails;
     if (user.role === UserRole.STUDENT) {
-      const student = await Student.findById(user.id)
-        .populate('class', 'className');
+      const student = await Student.findById(user._id);
+
+      // Fall back to base user data if the discriminator sub-document is not found
       userDetails = {
-        id: student?._id.toString() || '',
-        email: student?.email || '',
-        role: student?.role || UserRole.STUDENT,
+        id: student?._id.toString() || user._id.toString(),
+        email: student?.email || user.email,
+        role: (student?.role || user.role) as UserRole,
         fullName: student?.fullName || '',
-        profilePicture: student?.profilePicture,
+        profilePicture: student?.profilePicture || user.profilePicture,
         studentId: student?.studentId,
         class: student?.class,
         section: student?.section,
         rollNumber: student?.rollNumber,
       };
     } else if (user.role === UserRole.TEACHER) {
-      const teacher = await Teacher.findById(user.id);
+      const teacher = await Teacher.findById(user._id);
       userDetails = {
-        id: teacher?._id.toString() || '',
-        email: teacher?.email || '',
-        role: teacher?.role || UserRole.TEACHER,
+        id: teacher?._id.toString() || user._id.toString(),
+        email: teacher?.email || user.email,
+        role: (teacher?.role || user.role) as UserRole,
         fullName: teacher?.fullName || '',
-        profilePicture: teacher?.profilePicture,
+        profilePicture: teacher?.profilePicture || user.profilePicture,
         teacherId: teacher?.teacherId,
         subjects: teacher?.subjects,
       };
@@ -108,8 +113,8 @@ export class AuthService {
       userRole: user.role,
       event: EventType.LOGIN,
       resource: 'auth',
-      ip: req.ip || req.socket.remoteAddress,
-      userAgent: req.headers['user-agent'],
+      ip: req.ip || req.socket?.remoteAddress || 'unknown',
+      userAgent: req.headers['user-agent'] || 'unknown',
       timestamp: new Date(),
     });
 
@@ -124,13 +129,13 @@ export class AuthService {
 
   static generateToken(userId: string): string {
     return jwt.sign(
-      { 
+      {
         id: userId,
-        iat: Date.now(),
+        iat: Math.floor(Date.now() / 1000),
         type: 'access'
       },
       config.jwtSecret as string,
-      { 
+      {
         expiresIn: config.jwtExpire as any,
         algorithm: 'HS256'
       }
@@ -139,13 +144,13 @@ export class AuthService {
 
   static generateRefreshToken(userId: string): string {
     return jwt.sign(
-      { 
+      {
         id: userId,
-        iat: Date.now(),
+        iat: Math.floor(Date.now() / 1000),
         type: 'refresh'
       },
       config.jwtRefreshSecret as string,
-      { 
+      {
         expiresIn: config.jwtRefreshExpire as any,
         algorithm: 'HS256'
       }
@@ -155,7 +160,7 @@ export class AuthService {
   static async refreshToken(refreshToken: string): Promise<{ token: string }> {
     try {
       const decoded = jwt.verify(refreshToken, config.jwtRefreshSecret as string) as any;
-      
+
       if (decoded.type !== 'refresh') {
         throw new Error('Invalid token type');
       }
@@ -179,7 +184,7 @@ export class AuthService {
     req: Request
   ): Promise<void> {
     const user = await User.findById(userId).select('+password');
-    
+
     if (!user) {
       throw new Error('User not found');
     }
@@ -207,14 +212,14 @@ export class AuthService {
       userRole: user.role,
       event: EventType.UPDATE,
       resource: 'password',
-      ip: req.ip || req.socket.remoteAddress,
-      userAgent: req.headers['user-agent'],
+      ip: req.ip || req.socket?.remoteAddress || 'unknown',
+      userAgent: req.headers['user-agent'] || 'unknown',
     });
   }
 
   static async forgotPassword(email: string): Promise<string> {
     const user = await User.findOne({ email });
-    
+
     if (!user) {
       throw new Error('User not found');
     }

@@ -13,7 +13,7 @@ export const limiter = rateLimit({
   message: 'Too many requests from this IP, please try again later.',
   standardHeaders: true,
   legacyHeaders: false,
-  skip: (_req: any) => config.nodeEnv === 'test', // Skip in test environment
+  skip: (_req: any) => config.nodeEnv === 'development' || config.nodeEnv === 'test',
 });
 
 // Auth-specific rate limiter (stricter)
@@ -23,6 +23,7 @@ export const authLimiter = rateLimit({
   message: 'Too many login attempts, please try again after 15 minutes.',
   skipSuccessfulRequests: true,
   skipFailedRequests: false,
+  skip: (_req: any) => config.nodeEnv === 'development' || config.nodeEnv === 'test',
 });
 
 // MongoDB data sanitizer

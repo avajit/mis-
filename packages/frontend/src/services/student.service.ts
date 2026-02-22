@@ -46,4 +46,14 @@ export const studentService = {
     const response = await api.patch(`/students/${id}/profile-picture`, { profilePictureUrl });
     return response.data;
   },
+
+  createStudent: async (data: any): Promise<ApiResponse<Student>> => {
+    const response = await api.post('/students', data);
+    return response.data;
+  },
+
+  deleteStudent: async (id: string): Promise<ApiResponse<void>> => {
+    const response = await api.delete(`/students/${id}`);
+    return response.data;
+  },
 };

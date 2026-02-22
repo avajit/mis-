@@ -31,6 +31,7 @@ import attendanceRoutes from './routes/attendance.routes';
 import classRoutes from './routes/class.routes';
 import disciplineRoutes from './routes/discipline.routes';
 import notificationRoutes from './routes/notification.routes';
+import academicRoutes from './routes/academic.routes';
 
 class App {
   public app: Application;
@@ -47,14 +48,14 @@ class App {
   private async initializeDatabase(): Promise<void> {
     try {
       mongoose.set('strictQuery', true);
-      
+
       const mongoUri = config.nodeEnv === 'production'
         ? config.mongodbUriProd
         : config.mongodbUri;
 
       await mongoose.connect(mongoUri);
       console.log(`✅ MongoDB Connected: ${mongoose.connection.host}`);
-      
+
       mongoose.connection.on('error', (error) => {
         console.error('❌ MongoDB connection error:', error);
       });
@@ -74,19 +75,19 @@ class App {
     this.app.use(helmetConfig);
     this.app.use(cors(corsOptions));
     this.app.use(compress as any);
-    
+
     // Rate limiting
     this.app.use('/api', limiter as any);
-    
+
     // Body parsing
     this.app.use(express.json({ limit: '10mb' }));
     this.app.use(express.urlencoded({ extended: true, limit: '10mb' }));
-    
+
     // Data sanitization
     this.app.use(sanitize as any);
     this.app.use(xssProtection as any);
     this.app.use(hppProtection as any);
-    
+
     // Session configuration
     // Redis may not be available in local dev; use MemoryStore as fallback for now.
     const MemoryStore = session.MemoryStore;
@@ -134,7 +135,7 @@ class App {
         uptime: process.uptime(),
         memory: process.memoryUsage(),
         mongodb: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected',
-      redis: config.redisHost ? 'configured' : 'disabled',
+        redis: config.redisHost ? 'configured' : 'disabled',
       });
     });
 
@@ -147,6 +148,7 @@ class App {
     this.app.use('/api/classes', classRoutes);
     this.app.use('/api/discipline', disciplineRoutes);
     this.app.use('/api/notifications', notificationRoutes);
+    this.app.use('/api/academic', academicRoutes);
 
     // 404 handler
     this.app.all('*', (req, res) => {
