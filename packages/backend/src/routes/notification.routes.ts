@@ -11,6 +11,9 @@ router.use(protect);
 // GET /api/notifications/unread-count — Any authenticated user
 router.get('/unread-count', NotificationController.getUnreadCount);
 
+// POST /api/notifications/broadcast - Principal only
+router.post('/broadcast', authorize(UserRole.PRINCIPAL), NotificationController.broadcast);
+
 // PATCH /api/notifications/read-all — Any authenticated user
 router.patch('/read-all', NotificationController.markAllAsRead);
 

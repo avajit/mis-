@@ -61,8 +61,8 @@ const transferStudentSchema = z.object({
 router.use(protect);
 
 // Routes accessible by Principal and Teachers
-router.get('/', 
-  authorize(UserRole.PRINCIPAL, UserRole.TEACHER), 
+router.get('/',
+  authorize(UserRole.PRINCIPAL, UserRole.TEACHER),
   StudentController.getAllStudents
 );
 
@@ -113,6 +113,33 @@ router.post('/:id/transfer',
 router.patch('/:id/profile-picture',
   authorize(UserRole.PRINCIPAL, UserRole.TEACHER),
   StudentController.uploadProfilePicture
+);
+
+// Academic Subjects
+router.get('/:id/subjects',
+  authorize(UserRole.PRINCIPAL, UserRole.TEACHER),
+  StudentController.getSubjects
+);
+
+router.patch('/:id/subjects',
+  authorize(UserRole.PRINCIPAL),
+  StudentController.updateSubjects
+);
+
+// Documents
+router.get('/:id/documents',
+  authorize(UserRole.PRINCIPAL, UserRole.TEACHER),
+  StudentController.getDocuments
+);
+
+router.post('/:id/documents',
+  authorize(UserRole.PRINCIPAL),
+  StudentController.uploadDocument
+);
+
+router.delete('/:id/documents/:docId',
+  authorize(UserRole.PRINCIPAL),
+  StudentController.deleteDocument
 );
 
 export default router;

@@ -78,6 +78,11 @@ export interface IUser {
   passwordChangedAt?: Date;
   passwordResetToken?: string;
   passwordResetExpires?: Date;
+  isEmailVerified: boolean;
+  emailVerificationToken?: string;
+  emailVerificationExpires?: Date;
+  isTwoFactorEnabled: boolean;
+  twoFactorSecret?: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -104,8 +109,15 @@ export interface IStudent extends IUser {
   rollNumber: number;
   admissionDate: Date;
   previousSchool?: string;
-  transportRequired: boolean;
+  transportRequired?: boolean;
   busRoute?: string;
+  subjects?: string[];
+  documents?: Array<{
+    name: string;
+    url: string;
+    type: string;
+    uploadedAt: Date;
+  }>;
 }
 
 export interface ITeacher extends IUser {

@@ -5,6 +5,7 @@ import { sendAbsenteeAlert } from '../config/email';
 import { formatDate } from '../utils/helpers';
 import { INotification, NotificationType } from '../types';
 import { ApiError } from '../utils/ApiError';
+import { User } from '../models/User.model';
 
 interface NotificationFilters {
   read?: boolean;
@@ -41,6 +42,19 @@ export class NotificationService {
 
     const result = await Notification.insertMany(notifications);
     return result.length;
+  }
+
+  /**
+   * Broadcast a notification to all active users
+   */
+  static async broadcastToAll(data: Omit<Partial<INotification>, 'recipient'>): Promise<number> {
+    const activeUsers = await User.find({ isActive: true }).select('_id');
+    const recipientIds = activeUsers.map(user => user._id.toString());
+
+    return await this.createBroadcast(recipientIds, {
+      ...data,
+      type: data.type || NotificationType.ANNOUNCEMENT,
+    });
   }
 
   /**

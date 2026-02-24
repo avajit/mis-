@@ -51,4 +51,9 @@ export const classService = {
     const response = await api.delete(`/classes/${id}`);
     return response.data;
   },
+
+  getClassStudents: async (classId: string, section: string): Promise<ApiResponse<any[]>> => {
+    const response = await api.get(`/classes/${classId}/${section}/students`);
+    return response.data;
+  },
 };

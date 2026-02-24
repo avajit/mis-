@@ -22,27 +22,30 @@ const DashboardPage: React.FC = () => {
     const fetchStats = async () => {
       try {
         if (user?.role === UserRole.PRINCIPAL) {
-          const [studentsRes, classesRes] = await Promise.all([
+          const [studentsRes, classesRes, attendanceRes] = await Promise.all([
             studentService.getAllStudents(),
             classService.getAllClasses(),
+            attendanceService.getTodaySummary(),
           ]);
 
           setStats({
             totalStudents: studentsRes.meta?.total || studentsRes.count || 0,
             totalClasses: classesRes.meta?.total || classesRes.count || 0,
-            todayAttendance: 0,
-            attendanceRate: 85,
+            todayAttendance: attendanceRes.data?.attendancePercentage || 0,
+            attendanceRate: 85, // Static for now or could be calculated
           });
         } else if (user?.role === UserRole.TEACHER) {
-          const studentsRes = await studentService.getAllStudents();
+          const [studentsRes, attendanceRes] = await Promise.all([
+            studentService.getAllStudents(),
+            attendanceService.getTodaySummary(),
+          ]);
           setStats({
             totalStudents: studentsRes.count || 0,
             totalClasses: 2,
-            todayAttendance: 45,
-            attendanceRate: 92,
+            todayAttendance: attendanceRes.data?.presentCount || 0,
+            attendanceRate: attendanceRes.data?.attendancePercentage || 0,
           });
         } else if (user?.role === UserRole.STUDENT) {
-          // Student-specific stats
           const attendanceRes = await attendanceService.getAttendanceStats(user.id);
           setStats({
             totalStudents: 1,

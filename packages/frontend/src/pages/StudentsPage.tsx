@@ -3,9 +3,11 @@ import { useNavigate } from 'react-router-dom';
 import { Search, Plus, ChevronLeft, ChevronRight, X, UserPlus, Filter } from 'lucide-react';
 import { studentService } from '../services/student.service';
 import { classService } from '../services/class.service';
-import { Student } from '../types/user.types';
+import { Student, UserRole } from '../types/user.types';
+import { useAuth } from '../context/AuthContext';
 
 const StudentsPage: React.FC = () => {
+  const { user } = useAuth();
   const navigate = useNavigate();
   const [students, setStudents] = useState<Student[]>([]);
   const [loading, setLoading] = useState(true);
@@ -79,13 +81,15 @@ const StudentsPage: React.FC = () => {
           <h1 className="text-3xl font-bold text-gray-800">Students</h1>
           <p className="text-gray-500 mt-1">Manage and view all student records</p>
         </div>
-        <button
-          onClick={() => setShowAddModal(true)}
-          className="flex items-center gap-2 bg-primary-600 text-white px-5 py-2.5 rounded-lg hover:bg-primary-700 transition-all shadow-md hover:shadow-lg"
-        >
-          <Plus className="h-5 w-5" />
-          Add Student
-        </button>
+        {user?.role === UserRole.PRINCIPAL && (
+          <button
+            onClick={() => setShowAddModal(true)}
+            className="flex items-center gap-2 bg-primary-600 text-white px-5 py-2.5 rounded-lg hover:bg-primary-700 transition-all shadow-md hover:shadow-lg"
+          >
+            <Plus className="h-5 w-5" />
+            Add Student
+          </button>
+        )}
       </div>
 
       {/* Filters Bar */}

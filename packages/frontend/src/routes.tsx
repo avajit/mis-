@@ -22,6 +22,15 @@ const RecordResults = lazy(() => import('./pages/RecordResults'));
 const AcademicCalendar = lazy(() => import('./pages/AcademicCalendar'));
 const ManageTimetable = lazy(() => import('./pages/ManageTimetable'));
 const ManageMaterials = lazy(() => import('./pages/ManageMaterials'));
+const NotificationsPage = lazy(() => import('./pages/NotificationsPage'));
+const DisciplinePage = lazy(() => import('./pages/DisciplinePage'));
+const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage'));
+const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'));
+const ChangePasswordPage = lazy(() => import('./pages/ChangePasswordPage'));
+const SessionsPage = lazy(() => import('./pages/SessionsPage'));
+const EmailVerificationPage = lazy(() => import('./pages/EmailVerificationPage'));
+const UsersManagementPage = lazy(() => import('./pages/UsersManagementPage'));
+const AuditLogsPage = lazy(() => import('./pages/AuditLogsPage'));
 
 // Protected route wrapper
 const ProtectedRoute = ({ children, allowedRoles }: { children: React.ReactNode, allowedRoles: UserRole[] }) => {
@@ -49,6 +58,30 @@ const router = createBrowserRouter([
     ),
   },
   {
+    path: '/forgot-password',
+    element: (
+      <Suspense fallback={<LoadingSpinner />}>
+        <ForgotPasswordPage />
+      </Suspense>
+    ),
+  },
+  {
+    path: '/reset-password',
+    element: (
+      <Suspense fallback={<LoadingSpinner />}>
+        <ResetPasswordPage />
+      </Suspense>
+    ),
+  },
+  {
+    path: '/verify-email',
+    element: (
+      <Suspense fallback={<LoadingSpinner />}>
+        <EmailVerificationPage />
+      </Suspense>
+    ),
+  },
+  {
     path: '/',
     element: (
       <ProtectedRoute allowedRoles={[UserRole.PRINCIPAL, UserRole.TEACHER, UserRole.STUDENT]}>
@@ -70,6 +103,26 @@ const router = createBrowserRouter([
           <ProtectedRoute allowedRoles={[UserRole.PRINCIPAL, UserRole.TEACHER]}>
             <Suspense fallback={<LoadingSpinner />}>
               <StudentsPage />
+            </Suspense>
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'users/manage',
+        element: (
+          <ProtectedRoute allowedRoles={[UserRole.PRINCIPAL]}>
+            <Suspense fallback={<LoadingSpinner />}>
+              <UsersManagementPage />
+            </Suspense>
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'audit-logs',
+        element: (
+          <ProtectedRoute allowedRoles={[UserRole.PRINCIPAL]}>
+            <Suspense fallback={<LoadingSpinner />}>
+              <AuditLogsPage />
             </Suspense>
           </ProtectedRoute>
         ),
@@ -200,6 +253,46 @@ const router = createBrowserRouter([
           <ProtectedRoute allowedRoles={[UserRole.PRINCIPAL, UserRole.TEACHER]}>
             <Suspense fallback={<LoadingSpinner />}>
               <ManageMaterials />
+            </Suspense>
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'notifications',
+        element: (
+          <ProtectedRoute allowedRoles={[UserRole.PRINCIPAL, UserRole.TEACHER, UserRole.STUDENT]}>
+            <Suspense fallback={<LoadingSpinner />}>
+              <NotificationsPage />
+            </Suspense>
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'discipline',
+        element: (
+          <ProtectedRoute allowedRoles={[UserRole.PRINCIPAL, UserRole.TEACHER, UserRole.STUDENT]}>
+            <Suspense fallback={<LoadingSpinner />}>
+              <DisciplinePage />
+            </Suspense>
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'change-password',
+        element: (
+          <ProtectedRoute allowedRoles={[UserRole.PRINCIPAL, UserRole.TEACHER, UserRole.STUDENT]}>
+            <Suspense fallback={<LoadingSpinner />}>
+              <ChangePasswordPage />
+            </Suspense>
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'sessions',
+        element: (
+          <ProtectedRoute allowedRoles={[UserRole.PRINCIPAL, UserRole.TEACHER, UserRole.STUDENT]}>
+            <Suspense fallback={<LoadingSpinner />}>
+              <SessionsPage />
             </Suspense>
           </ProtectedRoute>
         ),

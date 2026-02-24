@@ -64,6 +64,20 @@ const userSchema = new Schema<IUserDocument>(
     passwordChangedAt: {
       type: Date,
     },
+    isEmailVerified: {
+      type: Boolean,
+      default: false,
+    },
+    emailVerificationToken: String,
+    emailVerificationExpires: Date,
+    isTwoFactorEnabled: {
+      type: Boolean,
+      default: false,
+    },
+    twoFactorSecret: {
+      type: String,
+      select: false,
+    },
     passwordResetToken: String,
     passwordResetExpires: Date,
   },

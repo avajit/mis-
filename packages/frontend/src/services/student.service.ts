@@ -56,4 +56,39 @@ export const studentService = {
     const response = await api.delete(`/students/${id}`);
     return response.data;
   },
+
+  transferStudent: async (id: string, data: { newClassId: string; newSection: string; newRollNumber: number }): Promise<ApiResponse<Student>> => {
+    const response = await api.post(`/students/${id}/transfer`, data);
+    return response.data;
+  },
+
+  getAttendanceReport: async (id: string): Promise<any> => {
+    const response = await api.get(`/students/${id}/attendance-report`);
+    return response.data;
+  },
+
+  getSubjects: async (id: string): Promise<ApiResponse<string[]>> => {
+    const response = await api.get(`/students/${id}/subjects`);
+    return response.data;
+  },
+
+  updateSubjects: async (id: string, subjects: string[]): Promise<ApiResponse<string[]>> => {
+    const response = await api.patch(`/students/${id}/subjects`, { subjects });
+    return response.data;
+  },
+
+  getDocuments: async (id: string): Promise<ApiResponse<any[]>> => {
+    const response = await api.get(`/students/${id}/documents`);
+    return response.data;
+  },
+
+  uploadDocument: async (id: string, data: { name: string; url: string; type: string }): Promise<ApiResponse<any[]>> => {
+    const response = await api.post(`/students/${id}/documents`, data);
+    return response.data;
+  },
+
+  deleteDocument: async (id: string, docId: string): Promise<ApiResponse<any[]>> => {
+    const response = await api.delete(`/students/${id}/documents/${docId}`);
+    return response.data;
+  },
 };

@@ -20,6 +20,29 @@ export class NotificationController {
     });
 
     /**
+     * POST /api/notifications/broadcast
+     * Broadcast a notification to all active users (Principal only)
+     */
+    static broadcast = asyncHandler(async (req: Request, res: Response) => {
+        const { title, message, priority, type } = req.body;
+
+        const count = await NotificationService.broadcastToAll({
+            title,
+            message,
+            priority: priority || 'medium',
+            type: type || 'announcement'
+        });
+
+        res.status(201).json({
+            success: true,
+            statusCode: 201,
+            message: `Notification broadcast to ${count} users successfully`,
+            data: { broadcastCount: count },
+            timestamp: new Date().toISOString(),
+        });
+    });
+
+    /**
      * GET /api/notifications
      * Get the current user's notifications
      */

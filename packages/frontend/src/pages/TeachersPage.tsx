@@ -1,14 +1,18 @@
 import React, { useEffect, useState } from 'react';
-import { Plus, X, UserPlus, Search, ChevronRight, Briefcase, GraduationCap } from 'lucide-react';
+import { Plus, X, UserPlus, Search, ChevronRight, Briefcase, GraduationCap, Edit2 } from 'lucide-react';
 import { teacherService } from '../services/teacher.service';
-import { Teacher } from '../types/user.types';
+import { userService } from '../services/user.service';
+import { Teacher, UserRole } from '../types/user.types';
+import { useAuth } from '../context/AuthContext';
 
 const TeachersPage: React.FC = () => {
+    const { user } = useAuth();
     const [teachers, setTeachers] = useState<Teacher[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
     const [searchQuery, setSearchQuery] = useState('');
     const [showAddModal, setShowAddModal] = useState(false);
+    const [showEditModal, setShowEditModal] = useState(false);
     const [selectedTeacher, setSelectedTeacher] = useState<Teacher | null>(null);
 
     const fetchTeachers = async () => {
@@ -41,13 +45,15 @@ const TeachersPage: React.FC = () => {
                     <h1 className="text-3xl font-bold text-gray-800">Teachers</h1>
                     <p className="text-gray-500 mt-1">Manage teaching staff and assignments</p>
                 </div>
-                <button
-                    onClick={() => setShowAddModal(true)}
-                    className="flex items-center gap-2 bg-primary-600 text-white px-5 py-2.5 rounded-lg hover:bg-primary-700 transition-all shadow-md hover:shadow-lg"
-                >
-                    <Plus className="h-5 w-5" />
-                    Add Teacher
-                </button>
+                {user?.role === UserRole.PRINCIPAL && (
+                    <button
+                        onClick={() => setShowAddModal(true)}
+                        className="flex items-center gap-2 bg-primary-600 text-white px-5 py-2.5 rounded-lg hover:bg-primary-700 transition-all shadow-md hover:shadow-lg"
+                    >
+                        <Plus className="h-5 w-5" />
+                        Add Teacher
+                    </button>
+                )}
             </div>
 
             {/* Search */}
@@ -163,6 +169,16 @@ const TeachersPage: React.FC = () => {
                 <TeacherDetailPanel
                     teacher={selectedTeacher}
                     onClose={() => setSelectedTeacher(null)}
+                    onEdit={() => setShowEditModal(true)}
+                />
+            )}
+
+            {/* Edit Teacher Modal */}
+            {showEditModal && selectedTeacher && (
+                <EditTeacherModal
+                    teacher={selectedTeacher}
+                    onClose={() => setShowEditModal(false)}
+                    onSuccess={() => { setShowEditModal(false); fetchTeachers(); setSelectedTeacher(null); }}
                 />
             )}
 
@@ -179,72 +195,82 @@ const TeachersPage: React.FC = () => {
 
 // ============ Teacher Detail Panel ============
 
-const TeacherDetailPanel: React.FC<{ teacher: Teacher; onClose: () => void }> = ({ teacher, onClose }) => (
-    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex justify-end" onClick={onClose}>
-        <div className="bg-white w-full max-w-md h-full overflow-y-auto shadow-2xl" onClick={e => e.stopPropagation()}>
-            <div className="p-6 border-b border-gray-100 flex items-center justify-between">
-                <h2 className="text-lg font-bold text-gray-800">Teacher Details</h2>
-                <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-lg"><X className="h-5 w-5" /></button>
-            </div>
-
-            <div className="p-6 space-y-6">
-                {/* Header */}
-                <div className="flex items-center gap-4">
-                    <div className="h-16 w-16 rounded-full bg-green-100 text-green-700 flex items-center justify-center text-2xl font-bold">
-                        {teacher.fullName?.charAt(0)}
-                    </div>
-                    <div>
-                        <h3 className="text-lg font-bold text-gray-800">{teacher.fullName}</h3>
-                        <p className="text-sm text-gray-500">{teacher.teacherId}</p>
+const TeacherDetailPanel: React.FC<{ teacher: Teacher; onClose: () => void; onEdit: () => void }> = ({ teacher, onClose, onEdit }) => {
+    const { user } = useAuth();
+    return (
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex justify-end" onClick={onClose}>
+            <div className="bg-white w-full max-w-md h-full overflow-y-auto shadow-2xl" onClick={e => e.stopPropagation()}>
+                <div className="p-6 border-b border-gray-100 flex items-center justify-between">
+                    <h2 className="text-lg font-bold text-gray-800">Teacher Details</h2>
+                    <div className="flex items-center gap-2">
+                        {user?.role === UserRole.PRINCIPAL && (
+                            <button onClick={onEdit} className="p-2 hover:bg-primary-50 text-primary-600 rounded-lg flex items-center gap-2 text-sm font-medium">
+                                <Edit2 className="h-4 w-4" /> Edit
+                            </button>
+                        )}
+                        <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-lg"><X className="h-5 w-5" /></button>
                     </div>
                 </div>
 
-                {/* Info */}
-                <div className="space-y-3">
-                    <DetailRow label="Email" value={teacher.email} />
-                    <DetailRow label="Phone" value={teacher.phone || 'N/A'} />
-                    <DetailRow label="Qualification" value={teacher.qualification || 'N/A'} />
-                    <DetailRow label="Experience" value={teacher.experience ? `${teacher.experience} years` : 'N/A'} />
-                    <DetailRow label="Employment" value={teacher.employmentType || 'permanent'} />
-                </div>
-
-                {/* Subjects */}
-                {teacher.subjects && teacher.subjects.length > 0 && (
-                    <div>
-                        <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Subjects</p>
-                        <div className="flex flex-wrap gap-2">
-                            {teacher.subjects.map((sub, i) => (
-                                <span key={i} className="px-3 py-1 bg-primary-50 text-primary-700 rounded-full text-sm font-medium">
-                                    {sub}
-                                </span>
-                            ))}
+                <div className="p-6 space-y-6">
+                    {/* Header */}
+                    <div className="flex items-center gap-4">
+                        <div className="h-16 w-16 rounded-full bg-green-100 text-green-700 flex items-center justify-center text-2xl font-bold">
+                            {teacher.fullName?.charAt(0)}
+                        </div>
+                        <div>
+                            <h3 className="text-lg font-bold text-gray-800">{teacher.fullName}</h3>
+                            <p className="text-sm text-gray-500">{teacher.teacherId}</p>
                         </div>
                     </div>
-                )}
 
-                {/* Assigned Classes */}
-                {teacher.assignedClasses && teacher.assignedClasses.length > 0 && (
-                    <div>
-                        <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Assigned Classes</p>
-                        <div className="space-y-2">
-                            {teacher.assignedClasses.map((cls, i) => (
-                                <div key={i} className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
-                                    <Briefcase className="h-4 w-4 text-gray-400" />
-                                    <div>
-                                        <p className="text-sm font-medium text-gray-800">
-                                            {cls.className || 'Class'} - Section {cls.section}
-                                        </p>
-                                        {cls.subject && <p className="text-xs text-gray-500">{cls.subject}</p>}
+                    {/* Info */}
+                    <div className="space-y-3">
+                        <DetailRow label="Email" value={teacher.email} />
+                        <DetailRow label="Phone" value={teacher.phone || 'N/A'} />
+                        <DetailRow label="Qualification" value={teacher.qualification || 'N/A'} />
+                        <DetailRow label="Experience" value={teacher.experience ? `${teacher.experience} years` : 'N/A'} />
+                        <DetailRow label="Employment" value={teacher.employmentType || 'permanent'} />
+                    </div>
+
+                    {/* Subjects */}
+                    {teacher.subjects && teacher.subjects.length > 0 && (
+                        <div>
+                            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Subjects</p>
+                            <div className="flex flex-wrap gap-2">
+                                {teacher.subjects.map((sub, i) => (
+                                    <span key={i} className="px-3 py-1 bg-primary-50 text-primary-700 rounded-full text-sm font-medium">
+                                        {sub}
+                                    </span>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Assigned Classes */}
+                    {teacher.assignedClasses && teacher.assignedClasses.length > 0 && (
+                        <div>
+                            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Assigned Classes</p>
+                            <div className="space-y-2">
+                                {teacher.assignedClasses.map((cls, i) => (
+                                    <div key={i} className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
+                                        <Briefcase className="h-4 w-4 text-gray-400" />
+                                        <div>
+                                            <p className="text-sm font-medium text-gray-800">
+                                                {cls.className || 'Class'} - Section {cls.section}
+                                            </p>
+                                            {cls.subject && <p className="text-xs text-gray-500">{cls.subject}</p>}
+                                        </div>
                                     </div>
-                                </div>
-                            ))}
+                                ))}
+                            </div>
                         </div>
-                    </div>
-                )}
+                    )}
+                </div>
             </div>
         </div>
-    </div>
-);
+    );
+};
 
 const DetailRow: React.FC<{ label: string; value: string }> = ({ label, value }) => (
     <div className="flex justify-between items-center py-2 border-b border-gray-50">
@@ -393,6 +419,104 @@ const AddTeacherModal: React.FC<{ onClose: () => void; onSuccess: () => void }> 
                         <button type="submit" disabled={submitting}
                             className="px-5 py-2.5 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors disabled:opacity-50 flex items-center gap-2">
                             {submitting ? 'Creating...' : <><UserPlus className="h-4 w-4" /> Create Teacher</>}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    );
+};
+
+// ============ Edit Teacher Modal ============
+
+const EditTeacherModal: React.FC<{ teacher: Teacher; onClose: () => void; onSuccess: () => void }> = ({ teacher, onClose, onSuccess }) => {
+    const [formData, setFormData] = useState({
+        fullName: teacher.fullName || '',
+        phone: teacher.phone || '',
+        qualification: teacher.qualification || '',
+        experience: teacher.experience?.toString() || '0',
+        subjects: teacher.subjects?.join(', ') || '',
+        employmentType: teacher.employmentType || 'permanent',
+        address: teacher.address || '',
+        city: teacher.city || '',
+        state: teacher.state || '',
+        pincode: teacher.pincode || '',
+    });
+    const [submitting, setSubmitting] = useState(false);
+    const [error, setError] = useState('');
+
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+        setFormData(prev => ({ ...prev, [e.target.name]: e.target.value }));
+    };
+
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setSubmitting(true);
+        setError('');
+        try {
+            await userService.updateUser(teacher._id || (teacher as any).id, {
+                ...formData,
+                experience: parseInt(formData.experience) || 0,
+                subjects: formData.subjects.split(',').map(s => s.trim()).filter(Boolean),
+            });
+            onSuccess();
+        } catch (err: any) {
+            setError(err.response?.data?.error || 'Failed to update teacher');
+        } finally {
+            setSubmitting(false);
+        }
+    };
+
+    return (
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+            <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+                <div className="flex items-center justify-between p-6 border-b border-gray-100">
+                    <h2 className="text-xl font-bold text-gray-800">Edit Teacher Details</h2>
+                    <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-lg"><X className="h-5 w-5 text-gray-500" /></button>
+                </div>
+
+                <form onSubmit={handleSubmit} className="p-6 space-y-6">
+                    {error && <div className="bg-red-50 text-red-700 p-3 rounded-lg text-sm">{error}</div>}
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div className="md:col-span-2">
+                            <label className="block text-sm font-medium mb-1">Full Name</label>
+                            <input name="fullName" value={formData.fullName} onChange={handleChange} className="w-full p-2 border rounded-lg" required />
+                        </div>
+                        <div>
+                            <label className="block text-sm font-medium mb-1">Phone</label>
+                            <input name="phone" value={formData.phone} onChange={handleChange} className="w-full p-2 border rounded-lg" />
+                        </div>
+                        <div>
+                            <label className="block text-sm font-medium mb-1">Employment Type</label>
+                            <select name="employmentType" value={formData.employmentType} onChange={handleChange} className="w-full p-2 border rounded-lg">
+                                <option value="permanent">Permanent</option>
+                                <option value="contract">Contract</option>
+                                <option value="temporary">Temporary</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label className="block text-sm font-medium mb-1">Qualification</label>
+                            <input name="qualification" value={formData.qualification} onChange={handleChange} className="w-full p-2 border rounded-lg" />
+                        </div>
+                        <div>
+                            <label className="block text-sm font-medium mb-1">Experience (years)</label>
+                            <input name="experience" type="number" value={formData.experience} onChange={handleChange} className="w-full p-2 border rounded-lg" />
+                        </div>
+                        <div className="md:col-span-2">
+                            <label className="block text-sm font-medium mb-1">Subjects (comma separated)</label>
+                            <input name="subjects" value={formData.subjects} onChange={handleChange} className="w-full p-2 border rounded-lg" />
+                        </div>
+                        <div className="md:col-span-2">
+                            <label className="block text-sm font-medium mb-1">Address</label>
+                            <input name="address" value={formData.address} onChange={handleChange} className="w-full p-2 border rounded-lg" />
+                        </div>
+                    </div>
+
+                    <div className="flex justify-end gap-3 pt-4 border-t">
+                        <button type="button" onClick={onClose} className="px-4 py-2 border rounded-lg hover:bg-gray-50">Cancel</button>
+                        <button type="submit" disabled={submitting} className="px-6 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 disabled:opacity-50 font-medium">
+                            {submitting ? 'Saving...' : 'Save Changes'}
                         </button>
                     </div>
                 </form>

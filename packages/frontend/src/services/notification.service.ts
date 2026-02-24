@@ -48,4 +48,14 @@ export const notificationService = {
         const response = await api.post('/notifications', data);
         return response.data;
     },
+
+    sendBroadcast: async (data: {
+        title: string;
+        message: string;
+        priority?: 'low' | 'medium' | 'high';
+        type?: NotificationType;
+    }): Promise<ApiResponse<{ broadcastCount: number }>> => {
+        const response = await api.post('/notifications/broadcast', data);
+        return response.data;
+    },
 };

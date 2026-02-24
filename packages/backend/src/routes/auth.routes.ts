@@ -49,11 +49,25 @@ export const resetPasswordSchema = z.object({
 router.post('/login', authLimiter as any, validate(loginSchema), AuthController.login);
 router.post('/forgot-password', authLimiter as any, validate(forgotPasswordSchema), AuthController.forgotPassword);
 router.post('/reset-password', authLimiter as any, validate(resetPasswordSchema), AuthController.resetPassword);
+router.post('/verify-email', AuthController.verifyEmail);
 
 // Protected routes
 router.post('/logout', protect, AuthController.logout);
 router.get('/me', protect, AuthController.getMe);
 router.post('/refresh-token', protect, AuthController.refreshToken);
 router.post('/change-password', protect, validate(changePasswordSchema), AuthController.changePassword);
+
+// Session Management
+router.get('/sessions', protect, AuthController.getSessions);
+router.delete('/sessions/:id', protect, AuthController.revokeSession);
+router.delete('/sessions/all', protect, AuthController.revokeAllSessions);
+
+// Email Verification
+router.post('/resend-verification', protect, AuthController.resendVerification);
+
+// 2FA
+router.post('/2fa/enable', protect, AuthController.enable2FA);
+router.post('/2fa/verify', protect, AuthController.verify2FA);
+router.post('/2fa/disable', protect, AuthController.disable2FA);
 
 export default router;

@@ -32,6 +32,8 @@ import classRoutes from './routes/class.routes';
 import disciplineRoutes from './routes/discipline.routes';
 import notificationRoutes from './routes/notification.routes';
 import academicRoutes from './routes/academic.routes';
+import auditLogRoutes from './routes/auditLog.routes';
+import uploadRoutes from './routes/upload.routes';
 
 class App {
   public app: Application;
@@ -149,6 +151,8 @@ class App {
     this.app.use('/api/discipline', disciplineRoutes);
     this.app.use('/api/notifications', notificationRoutes);
     this.app.use('/api/academic', academicRoutes);
+    this.app.use('/api/audit-logs', auditLogRoutes);
+    this.app.use('/api/upload', uploadRoutes);
 
     // 404 handler
     this.app.all('*', (req, res) => {

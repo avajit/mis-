@@ -6,6 +6,7 @@ import { Student } from '../models/Student.model';
 import { Teacher } from '../models/Teacher.model';
 import { AuditLog } from '../models/AuditLog.model';
 import { Notification } from '../models/Notification.model';
+import { Session } from '../models/Session.model';
 import config from '../config/env';
 import { UserRole, LoginResponse, EventType, NotificationType } from '../types';
 
@@ -67,6 +68,16 @@ export class AuthService {
     // Generate tokens
     const token = this.generateToken(user.id);
     const refreshToken = this.generateRefreshToken(user.id);
+
+    // Create session record
+    await Session.create({
+      user: user._id,
+      token: refreshToken, // Refresh tokens are tied to sessions
+      deviceInfo: req.headers['user-agent'] || 'unknown',
+      ipAddress: req.ip || req.socket?.remoteAddress || 'unknown',
+      lastActive: new Date(),
+      expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), // 7 days
+    });
 
     // Get user details based on role
     let userDetails;
@@ -165,15 +176,31 @@ export class AuthService {
         throw new Error('Invalid token type');
       }
 
+      // Check if session exists and is valid
+      const session = await Session.findOne({
+        user: decoded.id,
+        token: refreshToken,
+        isValid: true,
+        expiresAt: { $gt: new Date() }
+      });
+
+      if (!session) {
+        throw new Error('Session is invalid or expired');
+      }
+
       const user = await User.findById(decoded.id);
       if (!user || !user.isActive) {
         throw new Error('User not found or inactive');
       }
 
+      // Update session last active
+      session.lastActive = new Date();
+      await session.save();
+
       const newToken = this.generateToken(user.id);
       return { token: newToken };
     } catch (error) {
-      throw new Error('Invalid refresh token');
+      throw new Error('Invalid or revoked refresh token');
     }
   }
 
@@ -258,5 +285,58 @@ export class AuthService {
     await User.findByIdAndUpdate(userId, {
       lastActive: new Date(),
     });
+  }
+
+  // Session Management
+  static async getActiveSessions(userId: string): Promise<any[]> {
+    return await Session.find({ user: userId, isValid: true, expiresAt: { $gt: new Date() } })
+      .sort({ lastActive: -1 });
+  }
+
+  static async revokeSession(userId: string, sessionId: string): Promise<void> {
+    await Session.findOneAndUpdate({ _id: sessionId, user: userId }, { isValid: false });
+  }
+
+  static async revokeAllSessions(userId: string, exceptSessionId?: string): Promise<void> {
+    const query: any = { user: userId };
+    if (exceptSessionId) {
+      query._id = { $ne: exceptSessionId };
+    }
+    await Session.updateMany(query, { isValid: false });
+  }
+
+  // Email Verification
+  static async generateVerificationToken(userId: string): Promise<string> {
+    const user = await User.findById(userId);
+    if (!user) throw new Error('User not found');
+
+    const token = crypto.randomBytes(32).toString('hex');
+    user.emailVerificationToken = crypto.createHash('sha256').update(token).digest('hex');
+    user.emailVerificationExpires = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours
+    await user.save();
+
+    return token;
+  }
+
+  static async verifyEmail(token: string): Promise<void> {
+    const hashedToken = crypto.createHash('sha256').update(token).digest('hex');
+    const user = await User.findOne({
+      emailVerificationToken: hashedToken,
+      emailVerificationExpires: { $gt: new Date() },
+    });
+
+    if (!user) throw new Error('Invalid or expired verification token');
+
+    user.isEmailVerified = true;
+    user.emailVerificationToken = undefined;
+    user.emailVerificationExpires = undefined;
+    await user.save();
+  }
+
+  // 2FA Foundations (Secrets only, verification logic pending library check)
+  static async toggleTwoFactor(userId: string, enabled: boolean, secret?: string): Promise<void> {
+    const update: any = { isTwoFactorEnabled: enabled };
+    if (secret) update.twoFactorSecret = secret;
+    await User.findByIdAndUpdate(userId, update);
   }
 }

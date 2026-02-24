@@ -73,4 +73,14 @@ export const attendanceService = {
     const response = await api.put(`/attendance/${id}`, data);
     return response.data;
   },
+
+  downloadStudentReport: async (studentId: string): Promise<any> => {
+    const response = await api.get(`/attendance/student/${studentId}/report`);
+    return response.data;
+  },
+
+  getTodaySummary: async (): Promise<ApiResponse<any>> => {
+    const response = await api.get('/attendance/summary/today');
+    return response.data;
+  },
 };

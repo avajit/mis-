@@ -1,6 +1,6 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { Home, Users, Calendar, BookOpen, GraduationCap, ClipboardList, Trophy, Table as TableIcon, Download } from 'lucide-react';
+import { Home, Users, Calendar, BookOpen, GraduationCap, ClipboardList, Trophy, Table as TableIcon, Download, Shield, Settings, Monitor } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { UserRole } from '../../types/user.types';
 
@@ -21,6 +21,12 @@ const Sidebar: React.FC = () => {
       roles: [UserRole.PRINCIPAL, UserRole.TEACHER],
     },
     {
+      icon: <Shield className="h-5 w-5" />,
+      label: 'User Management',
+      path: '/users/manage',
+      roles: [UserRole.PRINCIPAL],
+    },
+    {
       icon: <GraduationCap className="h-5 w-5" />,
       label: 'Teachers',
       path: '/teachers',
@@ -37,6 +43,12 @@ const Sidebar: React.FC = () => {
       label: 'Classes',
       path: '/classes',
       roles: [UserRole.PRINCIPAL],
+    },
+    {
+      icon: <Shield className="h-5 w-5" />,
+      label: 'Discipline',
+      path: '/discipline',
+      roles: [UserRole.PRINCIPAL, UserRole.TEACHER, UserRole.STUDENT],
     },
     {
       icon: <ClipboardList className="h-5 w-5" />,
@@ -91,6 +103,18 @@ const Sidebar: React.FC = () => {
       label: 'Manage Materials',
       path: '/materials/manage',
       roles: [UserRole.PRINCIPAL, UserRole.TEACHER],
+    },
+    {
+      icon: <Settings className="h-5 w-5" />,
+      label: 'Security',
+      path: '/change-password',
+      roles: [UserRole.PRINCIPAL, UserRole.TEACHER, UserRole.STUDENT],
+    },
+    {
+      icon: <Monitor className="h-5 w-5" />,
+      label: 'Active Sessions',
+      path: '/sessions',
+      roles: [UserRole.PRINCIPAL, UserRole.TEACHER, UserRole.STUDENT],
     },
   ];
 

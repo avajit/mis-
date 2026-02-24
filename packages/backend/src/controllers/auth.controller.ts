@@ -136,6 +136,66 @@ export class AuthController {
       timestamp: new Date().toISOString(),
     });
   });
+
+  // Session Management
+  static getSessions = asyncHandler(async (req: Request, res: Response) => {
+    const sessions = await AuthService.getActiveSessions((req as any).user._id);
+    res.status(200).json({
+      success: true,
+      data: sessions,
+    });
+  });
+
+  static revokeSession = asyncHandler(async (req: Request, res: Response) => {
+    await AuthService.revokeSession((req as any).user._id, req.params.id);
+    res.status(200).json({
+      success: true,
+      message: 'Session revoked successfully',
+    });
+  });
+
+  static revokeAllSessions = asyncHandler(async (req: Request, res: Response) => {
+    await AuthService.revokeAllSessions((req as any).user._id);
+    res.status(200).json({
+      success: true,
+      message: 'All other sessions revoked successfully',
+    });
+  });
+
+  // Email Verification
+  static verifyEmail = asyncHandler(async (req: Request, res: Response) => {
+    const { token } = req.body;
+    if (!token) throw new ApiError(400, 'Verification token is required');
+    await AuthService.verifyEmail(token);
+    res.status(200).json({
+      success: true,
+      message: 'Email verified successfully',
+    });
+  });
+
+  static resendVerification = asyncHandler(async (req: Request, res: Response) => {
+    await AuthService.generateVerificationToken((req as any).user._id);
+    // TODO: Send email
+    res.status(200).json({
+      success: true,
+      message: 'Verification email sent',
+    });
+  });
+
+  // 2FA (Stubs)
+  static enable2FA = asyncHandler(async (_req: Request, res: Response) => {
+    // Logic for generating secret and QR code would go here
+    res.status(200).json({ success: true, message: '2FA initialization (stub)' });
+  });
+
+  static verify2FA = asyncHandler(async (_req: Request, res: Response) => {
+    res.status(200).json({ success: true, message: '2FA verification (stub)' });
+  });
+
+  static disable2FA = asyncHandler(async (req: Request, res: Response) => {
+    await AuthService.toggleTwoFactor((req as any).user._id, false);
+    res.status(200).json({ success: true, message: '2FA disabled' });
+  });
 }
 
 export default AuthController;

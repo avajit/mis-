@@ -127,6 +127,18 @@ const studentSchema = new Schema<IStudentDocument>(
     busRoute: {
       type: String,
     },
+    subjects: {
+      type: [String],
+      default: [],
+    },
+    documents: [
+      {
+        name: { type: String, required: true },
+        url: { type: String, required: true },
+        type: { type: String, required: true },
+        uploadedAt: { type: Date, default: Date.now },
+      },
+    ],
   },
   {
     timestamps: true,

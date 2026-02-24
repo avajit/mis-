@@ -254,6 +254,55 @@ export class StudentController {
       timestamp: new Date().toISOString(),
     });
   });
+
+  // Academic Subjects
+  static getSubjects = asyncHandler(async (req: Request, res: Response) => {
+    const { id } = req.params;
+    const student = await Student.findById(id).select('subjects');
+    if (!student) throw new ApiError(404, 'Student not found');
+    res.status(200).json({ success: true, data: student.subjects || [] });
+  });
+
+  static updateSubjects = asyncHandler(async (req: Request, res: Response) => {
+    const { id } = req.params;
+    const { subjects } = req.body;
+    if (!Array.isArray(subjects)) throw new ApiError(400, 'Subjects must be an array');
+    const student = await Student.findByIdAndUpdate(id, { subjects }, { new: true });
+    if (!student) throw new ApiError(404, 'Student not found');
+    res.status(200).json({ success: true, data: student.subjects });
+  });
+
+  // Documents
+  static getDocuments = asyncHandler(async (req: Request, res: Response) => {
+    const { id } = req.params;
+    const student = await Student.findById(id).select('documents');
+    if (!student) throw new ApiError(404, 'Student not found');
+    res.status(200).json({ success: true, data: student.documents || [] });
+  });
+
+  static uploadDocument = asyncHandler(async (req: Request, res: Response) => {
+    const { id } = req.params;
+    const { name, url, type } = req.body;
+    if (!name || !url || !type) throw new ApiError(400, 'Name, URL, and type are required');
+    const student = await Student.findByIdAndUpdate(
+      id,
+      { $push: { documents: { name, url, type, uploadedAt: new Date() } } },
+      { new: true }
+    );
+    if (!student) throw new ApiError(404, 'Student not found');
+    res.status(201).json({ success: true, data: student.documents });
+  });
+
+  static deleteDocument = asyncHandler(async (req: Request, res: Response) => {
+    const { id, docId } = req.params;
+    const student = await Student.findByIdAndUpdate(
+      id,
+      { $pull: { documents: { _id: docId } } },
+      { new: true }
+    );
+    if (!student) throw new ApiError(404, 'Student not found');
+    res.status(200).json({ success: true, data: student.documents });
+  });
 }
 
 export default StudentController;

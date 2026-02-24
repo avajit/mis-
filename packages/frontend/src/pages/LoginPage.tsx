@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -115,6 +115,11 @@ const LoginPage: React.FC = () => {
             {errors.password && (
               <p className="mt-2 text-sm text-red-600">{errors.password.message}</p>
             )}
+            <div className="mt-2 text-right">
+              <Link to="/forgot-password" className="text-sm font-medium text-primary-600 hover:text-primary-700 hover:underline">
+                Forgot password?
+              </Link>
+            </div>
           </div>
 
           <div className="text-sm">

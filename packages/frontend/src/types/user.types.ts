@@ -255,3 +255,36 @@ export interface AuthResponse {
   token: string;
   user: User;
 }
+
+export interface ForgotPasswordData {
+  email: string;
+}
+
+export interface ResetPasswordData {
+  token: string;
+  password: string;
+}
+
+export interface ChangePasswordData {
+  currentPassword: string;
+  newPassword: string;
+}
+
+export interface RefreshTokenResponse {
+  success: boolean;
+  token: string;
+}
+
+export interface Session {
+  _id: string;
+  deviceInfo?: string;
+  ipAddress?: string;
+  lastActive: string;
+  expiresAt: string;
+  isValid: boolean;
+}
+
+export interface TwoFactorData {
+  secret?: string;
+  code?: string;
+}
