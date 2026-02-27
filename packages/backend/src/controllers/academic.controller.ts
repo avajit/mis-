@@ -19,10 +19,10 @@ export class AcademicController {
     });
 
     static getAssignments = asyncHandler(async (req: Request, res: Response) => {
-        const { classId, section } = req.query;
-        // If no classId/section provided, return teacher's own assignments
-        if (!classId || !section) {
-            const assignments = await AcademicService.getTeacherAssignments((req as any).user._id);
+        const { classId, section, teacherId } = req.query;
+
+        if (teacherId) {
+            const assignments = await AcademicService.getTeacherAssignments(teacherId as string);
             return res.status(200).json({
                 success: true,
                 statusCode: 200,
@@ -30,11 +30,35 @@ export class AcademicController {
                 timestamp: new Date().toISOString(),
             });
         }
-        const assignments = await AcademicService.getStudentAssignments(classId as string, section as string);
+
+        if (classId) {
+            const assignments = await AcademicService.getStudentAssignments(classId as string, (section as string) || '');
+            return res.status(200).json({
+                success: true,
+                statusCode: 200,
+                data: assignments,
+                timestamp: new Date().toISOString(),
+            });
+        }
+
+        // Fallback to current user if teacher
+        const assignments = await AcademicService.getTeacherAssignments((req as any).user._id);
         return res.status(200).json({
             success: true,
             statusCode: 200,
             data: assignments,
+            timestamp: new Date().toISOString(),
+        });
+    });
+
+    static updateAssignment = asyncHandler(async (req: Request, res: Response) => {
+        const { id } = req.params;
+        const assignment = await AcademicService.updateAssignment(id, (req as any).user._id, req.body, req);
+        res.status(200).json({
+            success: true,
+            statusCode: 200,
+            data: assignment,
+            message: 'Assignment updated successfully',
             timestamp: new Date().toISOString(),
         });
     });

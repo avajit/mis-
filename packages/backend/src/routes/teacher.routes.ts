@@ -74,6 +74,11 @@ router.delete('/:id',
   TeacherController.deleteTeacher
 );
 
+router.patch('/:id/status',
+  authorize(UserRole.PRINCIPAL),
+  TeacherController.updateStatus
+);
+
 router.post('/:id/assign-class',
   authorize(UserRole.PRINCIPAL),
   validate(assignClassSchema),

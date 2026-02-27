@@ -34,6 +34,19 @@ import notificationRoutes from './routes/notification.routes';
 import academicRoutes from './routes/academic.routes';
 import auditLogRoutes from './routes/auditLog.routes';
 import uploadRoutes from './routes/upload.routes';
+import teacherLeaveRoutes from './routes/teacherLeave.routes';
+import staffAttendanceRoutes from './routes/staffAttendance.routes';
+import remarkRoutes from './routes/remark.routes';
+import teacherDashboardRoutes from './routes/teacherDashboard.routes';
+import teacherClassRoutes from './routes/teacherClass.routes';
+import teacherSubjectRoutes from './routes/teacherSubject.routes';
+import teacherTimetableRoutes from './routes/teacherTimetable.routes';
+import assignmentRoutes from './routes/assignment.routes';
+import marksRoutes from './routes/marks.routes';
+import freeSlotRoutes from './routes/freeSlot.routes';
+import sectionRoutes from './routes/section.routes';
+import classSubjectRoutes from './routes/classSubject.routes';
+import subjectRoutes from './routes/subject.routes'; // I'll create this too if needed, but for now just these
 
 class App {
   public app: Application;
@@ -153,6 +166,21 @@ class App {
     this.app.use('/api/academic', academicRoutes);
     this.app.use('/api/audit-logs', auditLogRoutes);
     this.app.use('/api/upload', uploadRoutes);
+    this.app.use('/api/sections', sectionRoutes);
+    this.app.use('/api/class-subjects', classSubjectRoutes);
+    this.app.use('/api/subjects', subjectRoutes);
+
+    // New Teacher Module routes
+    this.app.use('/api/teacher-leaves', teacherLeaveRoutes);
+    this.app.use('/api/teacher-attendance', staffAttendanceRoutes);
+    this.app.use('/api/remarks', remarkRoutes);
+    this.app.use('/api/teacher-dashboard', teacherDashboardRoutes);
+    this.app.use('/api/teacher-classes', teacherClassRoutes);
+    this.app.use('/api/teacher-subjects', teacherSubjectRoutes);
+    this.app.use('/api/teacher-timetable', teacherTimetableRoutes);
+    this.app.use('/api/assignments', assignmentRoutes);
+    this.app.use('/api/marks', marksRoutes);
+    this.app.use('/api/teacher-free-slots', freeSlotRoutes);
 
     // 404 handler
     this.app.all('*', (req, res) => {

@@ -123,14 +123,14 @@ export class AttendanceController {
 
   static getStudentAttendance = asyncHandler(async (req: Request, res: Response) => {
     const { studentId } = req.params;
-    const { startDate, endDate, limit = 30 } = req.query;
+    const { from, to, limit = 30 } = req.query;
 
     const filter: any = { student: studentId };
 
-    if (startDate && endDate) {
+    if (from && to) {
       filter.date = {
-        $gte: new Date(startDate as string),
-        $lte: new Date(endDate as string),
+        $gte: new Date(from as string),
+        $lte: new Date(to as string),
       };
     }
 
@@ -316,6 +316,18 @@ export class AttendanceController {
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader('Content-Disposition', `attachment; filename=attendance_report_${student.studentId}.pdf`);
     res.send(pdfBuffer);
+  });
+
+  static deleteAttendance = asyncHandler(async (req: Request, res: Response) => {
+    const { id } = req.params;
+    await AttendanceService.deleteAttendance(id, req);
+
+    res.status(200).json({
+      success: true,
+      statusCode: 200,
+      message: 'Attendance record deleted successfully',
+      timestamp: new Date().toISOString(),
+    });
   });
 }
 

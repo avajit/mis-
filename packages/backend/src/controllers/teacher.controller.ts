@@ -113,6 +113,40 @@ export class TeacherController {
       timestamp: new Date().toISOString(),
     });
   });
+
+  static updateStatus = asyncHandler(async (req: Request, res: Response) => {
+    const teacher = await TeacherService.updateStatus(req.params.id, req.body.isActive, req);
+
+    res.status(200).json({
+      success: true,
+      statusCode: 200,
+      message: `Teacher ${req.body.isActive ? 'activated' : 'deactivated'} successfully`,
+      data: teacher,
+      timestamp: new Date().toISOString(),
+    });
+  });
+
+  static getFreeSlots = asyncHandler(async (req: Request, res: Response) => {
+    const slots = await TeacherService.getFreeSlots(req.params.id);
+
+    res.status(200).json({
+      success: true,
+      statusCode: 200,
+      data: slots,
+      timestamp: new Date().toISOString(),
+    });
+  });
+
+  static getDashboardSummary = asyncHandler(async (req: Request, res: Response) => {
+    const summary = await TeacherService.getDashboardSummary(req.params.id);
+
+    res.status(200).json({
+      success: true,
+      statusCode: 200,
+      data: summary,
+      timestamp: new Date().toISOString(),
+    });
+  });
 }
 
 export default TeacherController;

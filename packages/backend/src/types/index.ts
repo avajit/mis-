@@ -21,6 +21,23 @@ export enum AttendanceStatus {
   ABSENT = 'absent',
   LATE = 'late',
   LEAVE = 'leave',
+  HALF_DAY = 'half-day',
+}
+
+export enum LeaveStatus {
+  PENDING = 'pending',
+  APPROVED = 'approved',
+  REJECTED = 'rejected',
+  CANCELLED = 'cancelled',
+}
+
+export enum LeaveType {
+  SICK = 'sick',
+  CASUAL = 'casual',
+  MATERNITY = 'maternity',
+  PATERNITY = 'paternity',
+  BEREAVEMENT = 'bereavement',
+  OTHER = 'other',
 }
 
 export enum DisciplineType {
@@ -106,6 +123,7 @@ export interface IStudent extends IUser {
   class: mongoose.Types.ObjectId; // Class ID
   className?: string; // Virtual
   section: string;
+  sectionId?: mongoose.Types.ObjectId;
   rollNumber: number;
   admissionDate: Date;
   previousSchool?: string;
@@ -147,16 +165,12 @@ export interface ITeacher extends IUser {
 
 export interface IClass {
   className: string; // 'Nursery', 'KG', '1', '2', ..., '12'
-  sections: string[];
   classTeacher: mongoose.Types.ObjectId; // Teacher ID
   classTeacherName?: string; // Virtual
-  subjects: Array<{
-    name: string;
-    teacher: mongoose.Types.ObjectId;
-    teacherName?: string; // Virtual
-  }>;
   academicYear: string; // '2024-2025'
   totalStudents?: number; // Virtual
+  sections?: any[]; // Virtual from Section model
+  subjects?: any[]; // Virtual from ClassSubject model
   roomNumber?: string;
   capacity: number;
   createdAt: Date;
@@ -282,8 +296,44 @@ export interface IEvent {
   isAllDay: boolean;
   createdBy: mongoose.Types.ObjectId;
   academicYear: string;
-  createdAt?: Date;
   updatedAt?: Date;
+}
+
+export interface ILeave {
+  teacher: mongoose.Types.ObjectId;
+  leaveType: LeaveType;
+  startDate: Date;
+  endDate: Date;
+  reason: string;
+  status: LeaveStatus;
+  appliedAt: Date;
+  approvedBy?: mongoose.Types.ObjectId;
+  approvedAt?: Date;
+  remarks?: string;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface IStaffAttendance {
+  teacher: mongoose.Types.ObjectId;
+  date: Date;
+  status: AttendanceStatus;
+  checkIn?: string; // HH:mm
+  checkOut?: string; // HH:mm
+  markedBy: mongoose.Types.ObjectId;
+  remarks?: string;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface IRemark {
+  student: mongoose.Types.ObjectId;
+  teacher: mongoose.Types.ObjectId;
+  content: string;
+  category: 'academic' | 'behavioral' | 'personal' | 'other';
+  date: Date;
+  createdAt: Date;
+  updatedAt: Date;
 }
 
 export interface IAuditLog {

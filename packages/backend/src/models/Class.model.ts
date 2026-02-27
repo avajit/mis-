@@ -1,7 +1,7 @@
 import mongoose, { Schema, Document } from 'mongoose';
 import { IClass } from '../types';
 
-export interface IClassDocument extends IClass, Document {}
+export interface IClassDocument extends IClass, Document { }
 
 const classSchema = new Schema<IClassDocument>(
   {
@@ -13,39 +13,17 @@ const classSchema = new Schema<IClassDocument>(
         message: '{VALUE} is not a valid class',
       },
     },
-    sections: [{
-      type: String,
-      required: [true, 'At least one section is required'],
-      uppercase: true,
-      validate: {
-        validator: function(sections: string[]) {
-          return sections.length > 0 && sections.length <= 4;
-        },
-        message: 'Sections must be between 1 and 4',
-      },
-    }],
     classTeacher: {
       type: Schema.Types.ObjectId,
       ref: 'User',
       required: [true, 'Class teacher is required'],
     },
-    subjects: [{
-      name: {
-        type: String,
-        required: true,
-      },
-      teacher: {
-        type: Schema.Types.ObjectId,
-        ref: 'User',
-        required: true,
-      },
-    }],
     academicYear: {
       type: String,
       required: [true, 'Academic year is required'],
       match: [/^\d{4}-\d{4}$/, 'Academic year must be in format YYYY-YYYY'],
       validate: {
-        validator: function(year: string) {
+        validator: function (year: string) {
           const [start, end] = year.split('-').map(Number);
           return end === start + 1;
         },
@@ -77,6 +55,20 @@ classSchema.virtual('totalStudents', {
   foreignField: 'class',
   count: true,
   match: { role: 'student', isActive: true },
+});
+
+// Virtual for sections
+classSchema.virtual('sectionList', {
+  ref: 'Section',
+  localField: '_id',
+  foreignField: 'class',
+});
+
+// Virtual for subjects
+classSchema.virtual('subjectList', {
+  ref: 'ClassSubject',
+  localField: '_id',
+  foreignField: 'class',
 });
 
 // Virtual for class teacher name

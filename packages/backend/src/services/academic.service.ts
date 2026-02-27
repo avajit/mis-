@@ -66,6 +66,31 @@ export class AcademicService {
             .sort({ createdAt: -1 });
     }
 
+    static async updateAssignment(id: string, teacherId: string, updates: Partial<IAssignment>, req: Request) {
+        const assignment = await Assignment.findOneAndUpdate(
+            { _id: id, teacher: teacherId },
+            updates,
+            { new: true }
+        );
+        if (!assignment) {
+            throw new Error('Assignment not found or unauthorized');
+        }
+
+        await AuditLog.create({
+            user: (req as any).user._id,
+            userEmail: (req as any).user.email,
+            userRole: (req as any).user.role,
+            event: EventType.UPDATE,
+            resource: 'assignment',
+            resourceId: id,
+            changes: updates,
+            ip: req.ip || req.socket?.remoteAddress || 'unknown',
+            userAgent: req.headers['user-agent'] || 'unknown',
+        });
+
+        return assignment;
+    }
+
     static async deleteAssignment(id: string, teacherId: string) {
         const assignment = await Assignment.findOneAndDelete({ _id: id, teacher: teacherId });
         if (!assignment) {

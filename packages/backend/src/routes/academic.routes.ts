@@ -13,6 +13,7 @@ router.use(protect);
  */
 router.get('/assignments', AcademicController.getAssignments);
 router.post('/assignments', authorize(UserRole.TEACHER, UserRole.PRINCIPAL), AcademicController.createAssignment);
+router.put('/assignments/:id', authorize(UserRole.TEACHER, UserRole.PRINCIPAL), AcademicController.updateAssignment);
 router.delete('/assignments/:id', authorize(UserRole.TEACHER, UserRole.PRINCIPAL), AcademicController.deleteAssignment);
 
 /**

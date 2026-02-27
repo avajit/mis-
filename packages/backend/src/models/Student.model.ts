@@ -108,6 +108,10 @@ const studentSchema = new Schema<IStudentDocument>(
       required: [true, 'Section is required'],
       uppercase: true,
     },
+    sectionId: {
+      type: Schema.Types.ObjectId,
+      ref: 'Section',
+    },
     rollNumber: {
       type: Number,
       required: [true, 'Roll number is required'],

@@ -102,4 +102,9 @@ router.put('/:id',
   AttendanceController.updateAttendance
 );
 
+router.delete('/:id',
+  authorize(UserRole.PRINCIPAL),
+  AttendanceController.deleteAttendance
+);
+
 export default router;

@@ -150,6 +150,28 @@ export class TeacherService {
     }
 
     /**
+     * Update teacher status (active/inactive)
+     */
+    static async updateStatus(id: string, isActive: boolean, req: Request) {
+        const teacher = await Teacher.findByIdAndUpdate(id, { isActive }, { new: true });
+        if (!teacher) throw new ApiError(404, 'Teacher not found');
+
+        await AuditLog.create({
+            user: (req as any).user?._id,
+            userEmail: (req as any).user?.email,
+            userRole: (req as any).user?.role,
+            event: EventType.UPDATE,
+            resource: 'teacher',
+            resourceId: id,
+            changes: { isActive },
+            ip: req.ip || req.socket?.remoteAddress || 'unknown',
+            userAgent: req.headers['user-agent'] || 'unknown',
+        });
+
+        return teacher;
+    }
+
+    /**
      * Get classes assigned to a teacher
      */
     static async getClasses(teacherId: string) {
@@ -258,5 +280,42 @@ export class TeacherService {
         });
 
         return teacher.assignedClasses;
+    }
+
+    /**
+     * Get free slots for a teacher (Placeholder logic)
+     */
+    static async getFreeSlots(teacherId: string) {
+        // This would involve checking the Timetable model for gaps
+        return { teacherId, freeSlots: ['09:00-10:00', '14:00-15:00'] };
+    }
+
+    /**
+     * Get Teacher Dashboard Summary
+     */
+    static async getDashboardSummary(teacherId: string) {
+        const teacher = await Teacher.findById(teacherId).populate('assignedClasses.class');
+        if (!teacher) throw new ApiError(404, 'Teacher not found');
+
+        // Fetch related data (summary info only)
+        const [assignments, recentAttendance] = await Promise.all([
+            require('../models/Assignment.model').Assignment.find({ teacher: teacherId }).limit(5).sort({ createdAt: -1 }),
+            require('../models/Attendance.model').Attendance.find({ markedBy: teacherId }).limit(5).sort({ createdAt: -1 }),
+        ]);
+
+        return {
+            profile: {
+                fullName: teacher.fullName,
+                id: teacher.teacherId,
+                email: teacher.email
+            },
+            stats: {
+                assignedClassesCount: teacher.assignedClasses.length,
+                pendingAssignments: 3, // Dummy
+                todayClasses: 4 // Dummy
+            },
+            recentAssignments: assignments,
+            recentAttendance: recentAttendance
+        };
     }
 }

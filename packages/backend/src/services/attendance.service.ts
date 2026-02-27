@@ -33,7 +33,7 @@ export class AttendanceService {
       existingAttendance.lateMinutes = lateMinutes;
       existingAttendance.markedBy = markedBy;
       await existingAttendance.save();
-      
+
       // Create audit log
       if (req) {
         await AuditLog.create({
@@ -47,12 +47,12 @@ export class AttendanceService {
           userAgent: req.headers['user-agent'],
         });
       }
-      
+
       // Send notification if status changed to absent
       if (status === AttendanceStatus.ABSENT) {
         await NotificationService.sendAbsenteeNotification(studentId, date, classId, section);
       }
-      
+
       return existingAttendance;
     }
 
@@ -137,11 +137,11 @@ export class AttendanceService {
     endDate?: Date
   ): Promise<IAttendance[]> {
     const filter: any = { student: studentId };
-    
+
     if (startDate && endDate) {
       filter.date = {
-        $gte: startDate,
-        $lte: endDate,
+        $gte: new Date(startDate),
+        $lte: new Date(endDate),
       };
     }
 
@@ -178,15 +178,15 @@ export class AttendanceService {
     attendancePercentage: number;
   }> {
     const attendanceRecords = await Attendance.find({ student: studentId });
-    
+
     const totalDays = attendanceRecords.length;
     const presentDays = attendanceRecords.filter(a => a.status === AttendanceStatus.PRESENT).length;
     const absentDays = attendanceRecords.filter(a => a.status === AttendanceStatus.ABSENT).length;
     const lateDays = attendanceRecords.filter(a => a.status === AttendanceStatus.LATE).length;
     const leaveDays = attendanceRecords.filter(a => a.status === AttendanceStatus.LEAVE).length;
-    
-    const attendancePercentage = totalDays > 0 
-      ? Math.round((presentDays / totalDays) * 100) 
+
+    const attendancePercentage = totalDays > 0
+      ? Math.round((presentDays / totalDays) * 100)
       : 0;
 
     return {
@@ -221,7 +221,7 @@ export class AttendanceService {
 
     // Group by student
     const studentMap = new Map();
-    
+
     attendance.forEach(record => {
       const studentId = (record.student as any)._id.toString();
       if (!studentMap.has(studentId)) {
@@ -251,5 +251,24 @@ export class AttendanceService {
     const endDate = new Date(endYear, 2, 31); // March 31st
 
     return await this.getAttendanceByStudent(studentId, startDate, endDate);
+  }
+
+  static async deleteAttendance(id: string, req: Request): Promise<void> {
+    const attendance = await Attendance.findById(id);
+    if (!attendance) throw new Error('Attendance record not found');
+
+    await Attendance.findByIdAndDelete(id);
+
+    // Create audit log
+    await AuditLog.create({
+      user: (req as any).user?._id,
+      userEmail: (req as any).user?.email,
+      userRole: (req as any).user?.role,
+      event: EventType.DELETE,
+      resource: 'attendance',
+      resourceId: id,
+      ip: req.ip || req.socket.remoteAddress,
+      userAgent: req.headers['user-agent'],
+    });
   }
 }

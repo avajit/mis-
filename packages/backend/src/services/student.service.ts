@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 import { Student } from '../models/Student.model';
 import { Class } from '../models/Class.model';
+import { Section } from '../models/Section.model';
 import { Attendance } from '../models/Attendance.model';
 import { Discipline } from '../models/Discipline.model';
 import { AuditLog } from '../models/AuditLog.model';
@@ -20,7 +21,11 @@ export class StudentService {
     }
 
     // Check if section exists in class
-    if (!classData.sections.includes(studentData.section!)) {
+    const sectionExists = await Section.findOne({
+      class: studentData.class,
+      name: studentData.section
+    });
+    if (!sectionExists) {
       throw new Error(`Section ${studentData.section} does not exist in this class`);
     }
 
@@ -268,7 +273,11 @@ export class StudentService {
     }
 
     // Check if section exists
-    if (!newClass.sections.includes(newSection)) {
+    const sectionExists = await Section.findOne({
+      class: newClassId,
+      name: newSection
+    });
+    if (!sectionExists) {
       throw new Error(`Section ${newSection} does not exist in new class`);
     }
 
