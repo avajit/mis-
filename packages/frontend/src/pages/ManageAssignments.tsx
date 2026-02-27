@@ -13,7 +13,7 @@ import {
     X,
     Clock
 } from 'lucide-react';
-import academicService from '../services/academic.service';
+import assignmentService from '../services/assignment.service';
 import { classService } from '../services/class.service';
 import { Assignment, Class } from '../types/user.types';
 
@@ -45,7 +45,7 @@ const ManageAssignments: React.FC = () => {
         try {
             setLoading(true);
             const [assignmentsRes, classesRes] = await Promise.all([
-                academicService.getTeacherAssignments(),
+                assignmentService.getAssignments(),
                 classService.getAllClasses()
             ]);
             setAssignments(assignmentsRes.data || []);
@@ -61,7 +61,7 @@ const ManageAssignments: React.FC = () => {
         e.preventDefault();
         try {
             setError('');
-            await academicService.createAssignment(formData);
+            await assignmentService.createAssignment(formData);
             setSuccess('Assignment created successfully!');
             setIsModalOpen(false);
             setFormData({
@@ -82,7 +82,7 @@ const ManageAssignments: React.FC = () => {
     const handleDelete = async (id: string) => {
         if (!window.confirm('Are you sure you want to delete this assignment?')) return;
         try {
-            await academicService.deleteAssignment(id);
+            await assignmentService.deleteAssignment(id);
             setSuccess('Assignment deleted successfully');
             fetchData();
             setTimeout(() => setSuccess(''), 3000);

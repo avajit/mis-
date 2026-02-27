@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Mail, Phone, MapPin, Calendar, BookOpen, User, Shield, TrendingUp, Camera, MoveHorizontal, X, Upload, Key, Edit2, List, FileText, Trash2, Plus, Download } from 'lucide-react';
+import { ArrowLeft, Mail, Phone, MapPin, Calendar, BookOpen, User, Shield, TrendingUp, Camera, MoveHorizontal, X, Upload, Key, Edit2, FileText, Trash2, Plus, Download } from 'lucide-react';
 import { studentService } from '../services/student.service';
 import { uploadService } from '../services/upload.service';
 import { disciplineService } from '../services/discipline.service';
@@ -8,6 +8,7 @@ import { Student, DisciplineRecord, UserRole, Teacher as ITeacherType } from '..
 import { format } from 'date-fns';
 import { useAuth } from '../context/AuthContext';
 import userService from '../services/user.service';
+import StudentRemarks from '../components/StudentRemarks';
 
 // --- Main Page Component ---
 const StudentProfilePage: React.FC = () => {
@@ -32,7 +33,6 @@ const StudentProfilePage: React.FC = () => {
   const [documents, setDocuments] = useState<any[]>([]);
   const [isEditingSubjects, setIsEditingSubjects] = useState(false);
   const [newSubject, setNewSubject] = useState('');
-  const [uploading, setUploading] = useState(false);
 
   useEffect(() => {
     if (!id) return;
@@ -240,6 +240,10 @@ const StudentProfilePage: React.FC = () => {
                 </div>
               )}
             </div>
+            {/* Remarks Section */}
+            <div className="bg-white rounded-xl shadow-md p-6">
+              <StudentRemarks studentId={id!} />
+            </div>
           </>
         )}
 
@@ -298,7 +302,7 @@ const StudentProfilePage: React.FC = () => {
                 <button onClick={() => {
                   const name = prompt('Name:');
                   const url = prompt('URL:');
-                  if (name && url) studentService.uploadDocument(id!, { name, url, type: 'other' }).then(r => setDocuments(r.data || []));
+                  if (name && url) studentService.uploadDocument(id!, { name, url, type: 'other' }).then(r => { if (r.data) setDocuments(r.data); });
                 }} className="flex items-center gap-2 bg-primary-600 text-white px-4 py-2 rounded-lg text-sm font-medium">
                   <Upload className="h-4 w-4" /> Upload
                 </button>
@@ -467,7 +471,7 @@ const PhotoModal: React.FC<{ onClose: () => void; onUpdate: (url: string) => voi
               setUploading(true);
               try {
                 const r = await uploadService.uploadProfilePicture(f);
-                if (r.success) { onUpdate(r.data.url); onClose(); }
+                if (r.success && r.data) { onUpdate(r.data.url); onClose(); }
               } catch { alert('Upload failed'); }
               finally { setUploading(false); }
             }} />

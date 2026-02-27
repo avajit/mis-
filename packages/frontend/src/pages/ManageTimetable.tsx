@@ -9,7 +9,7 @@ import {
     CheckCircle,
     BookOpen
 } from 'lucide-react';
-import academicService from '../services/academic.service';
+import timetableService from '../services/timetable.service';
 import { classService } from '../services/class.service';
 import { Timetable, Class } from '../types/user.types';
 
@@ -44,7 +44,8 @@ const ManageTimetable: React.FC = () => {
         if (!selectedClass || !selectedSection) return;
         try {
             setLoading(true);
-            const res = await academicService.getTimetable(selectedClass, selectedSection);
+            const res = await timetableService.getTimetable();
+            // Filter locally if needed or update getTimetable to accept params
             setTimetable(res.data || []);
         } catch (err) {
             setError('Failed to load timetable');
@@ -106,9 +107,8 @@ const ManageTimetable: React.FC = () => {
         try {
             setIsSaving(true);
             setError('');
-            // The backend updateTimetable usually takes Partial<Timetable> but it might need to be called per day or as an array
-            // Assuming we update day by day for now as per the existing service method
-            await Promise.all(timetable.map(t => academicService.updateTimetable(t)));
+            // The backend updatePeriod logic
+            await Promise.all(timetable.map(t => timetableService.addPeriod(t)));
             setSuccess('Timetable updated successfully');
             setTimeout(() => setSuccess(''), 3000);
         } catch (err: any) {

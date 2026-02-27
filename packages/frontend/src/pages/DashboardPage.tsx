@@ -6,6 +6,7 @@ import { UserRole } from '../types/user.types';
 import { studentService } from '../services/student.service';
 import { classService } from '../services/class.service';
 import { attendanceService } from '../services/attendance.service';
+import { teacherService } from '../services/teacher.service';
 
 const DashboardPage: React.FC = () => {
   const { user } = useAuth();
@@ -35,15 +36,13 @@ const DashboardPage: React.FC = () => {
             attendanceRate: 85, // Static for now or could be calculated
           });
         } else if (user?.role === UserRole.TEACHER) {
-          const [studentsRes, attendanceRes] = await Promise.all([
-            studentService.getAllStudents(),
-            attendanceService.getTodaySummary(),
-          ]);
+          const res = await teacherService.getDashboardSummary(user.id);
+          const data = res.data;
           setStats({
-            totalStudents: studentsRes.count || 0,
-            totalClasses: 2,
-            todayAttendance: attendanceRes.data?.presentCount || 0,
-            attendanceRate: attendanceRes.data?.attendancePercentage || 0,
+            totalStudents: data.stats.totalStudents || 0,
+            totalClasses: data.stats.assignedClassesCount || 0,
+            todayAttendance: data.stats.todayClasses || 0,
+            attendanceRate: 90, // Example
           });
         } else if (user?.role === UserRole.STUDENT) {
           const attendanceRes = await attendanceService.getAttendanceStats(user.id);

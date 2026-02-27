@@ -31,6 +31,8 @@ const SessionsPage = lazy(() => import('./pages/SessionsPage'));
 const EmailVerificationPage = lazy(() => import('./pages/EmailVerificationPage'));
 const UsersManagementPage = lazy(() => import('./pages/UsersManagementPage'));
 const AuditLogsPage = lazy(() => import('./pages/AuditLogsPage'));
+const LeaveManagementPage = lazy(() => import('./pages/LeaveManagementPage'));
+const StaffAttendancePage = lazy(() => import('./pages/StaffAttendancePage'));
 
 // Protected route wrapper
 const ProtectedRoute = ({ children, allowedRoles }: { children: React.ReactNode, allowedRoles: UserRole[] }) => {
@@ -293,6 +295,26 @@ const router = createBrowserRouter([
           <ProtectedRoute allowedRoles={[UserRole.PRINCIPAL, UserRole.TEACHER, UserRole.STUDENT]}>
             <Suspense fallback={<LoadingSpinner />}>
               <SessionsPage />
+            </Suspense>
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'teacher-leaves',
+        element: (
+          <ProtectedRoute allowedRoles={[UserRole.PRINCIPAL, UserRole.TEACHER]}>
+            <Suspense fallback={<LoadingSpinner />}>
+              <LeaveManagementPage />
+            </Suspense>
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'staff-attendance',
+        element: (
+          <ProtectedRoute allowedRoles={[UserRole.PRINCIPAL]}>
+            <Suspense fallback={<LoadingSpinner />}>
+              <StaffAttendancePage />
             </Suspense>
           </ProtectedRoute>
         ),

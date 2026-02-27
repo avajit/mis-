@@ -95,16 +95,35 @@ export interface Teacher extends User {
   isActive?: boolean;
 }
 
+export interface Section {
+  _id: string;
+  class: string;
+  name: string;
+  roomNumber?: string;
+  capacity: number;
+  academicYear: string;
+  studentCount?: number;
+}
+
+export interface ClassSubject {
+  _id: string;
+  class: string;
+  section?: string;
+  subject: string | { _id: string; name: string; code: string };
+  teacher: string | { _id: string; fullName: string };
+  academicYear: string;
+}
+
 export interface Class {
   _id: string;
   className: string;
-  sections: string[];
   classTeacher: string | Teacher;
-  subjects: string[] | Array<{ name: string; teacher: string }>;
   academicYear: string;
   roomNumber?: string;
   capacity?: number;
   totalStudents?: number;
+  sectionList?: Section[];
+  subjectList?: ClassSubject[];
 }
 
 export interface Attendance {

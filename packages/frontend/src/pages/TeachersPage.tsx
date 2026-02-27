@@ -204,9 +204,22 @@ const TeacherDetailPanel: React.FC<{ teacher: Teacher; onClose: () => void; onEd
                     <h2 className="text-lg font-bold text-gray-800">Teacher Details</h2>
                     <div className="flex items-center gap-2">
                         {user?.role === UserRole.PRINCIPAL && (
-                            <button onClick={onEdit} className="p-2 hover:bg-primary-50 text-primary-600 rounded-lg flex items-center gap-2 text-sm font-medium">
-                                <Edit2 className="h-4 w-4" /> Edit
-                            </button>
+                            <div className="flex gap-2">
+                                <button
+                                    onClick={async () => {
+                                        if (confirm(`Are you sure you want to ${teacher.isActive ? 'deactivate' : 'activate'} this teacher?`)) {
+                                            await teacherService.updateStatus(teacher._id || (teacher as any).id, !teacher.isActive);
+                                            window.location.reload();
+                                        }
+                                    }}
+                                    className={`px-3 py-1 rounded-lg text-xs font-medium border ${teacher.isActive ? 'border-red-200 text-red-600 hover:bg-red-50' : 'border-green-200 text-green-600 hover:bg-green-50'}`}
+                                >
+                                    {teacher.isActive ? 'Deactivate' : 'Activate'}
+                                </button>
+                                <button onClick={onEdit} className="p-2 hover:bg-primary-50 text-primary-600 rounded-lg flex items-center gap-2 text-sm font-medium">
+                                    <Edit2 className="h-4 w-4" /> Edit
+                                </button>
+                            </div>
                         )}
                         <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-lg"><X className="h-5 w-5" /></button>
                     </div>
@@ -268,7 +281,7 @@ const TeacherDetailPanel: React.FC<{ teacher: Teacher; onClose: () => void; onEd
                     )}
                 </div>
             </div>
-        </div>
+        </div >
     );
 };
 

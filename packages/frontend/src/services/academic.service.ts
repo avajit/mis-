@@ -30,6 +30,11 @@ const academicService = {
         return response.data;
     },
 
+    updateAssignment: async (id: string, data: Partial<Assignment>) => {
+        const response = await api.put<ApiResponse<Assignment>>(`/academic/assignments/${id}`, data);
+        return response.data;
+    },
+
     // Results
     getResults: async (studentId: string) => {
         const response = await api.get<ApiResponse<Result[]>>(`/academic/results/${studentId}`);

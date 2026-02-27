@@ -45,4 +45,19 @@ export const teacherService = {
         const response = await api.delete(`/teachers/${id}/remove-class/${classId}/${section}`);
         return response.data;
     },
+
+    updateStatus: async (id: string, isActive: boolean): Promise<ApiResponse<Teacher>> => {
+        const response = await api.patch(`/teachers/${id}/status`, { isActive });
+        return response.data;
+    },
+
+    getFreeSlots: async (id: string): Promise<ApiResponse<any>> => {
+        const response = await api.get(`/teacher-timetable/free-slots/${id}`);
+        return response.data;
+    },
+
+    getDashboardSummary: async (id: string): Promise<ApiResponse<any>> => {
+        const response = await api.get(`/teacher-dashboard/${id}`);
+        return response.data;
+    },
 };

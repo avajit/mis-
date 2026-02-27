@@ -7,7 +7,7 @@ import {
 } from 'lucide-react';
 import { classService } from '../services/class.service';
 import { studentService } from '../services/student.service';
-import academicService from '../services/academic.service';
+import marksService from '../services/marks.service';
 import { Class, Student, Result } from '../types/user.types';
 
 const RecordResults: React.FC = () => {
@@ -106,7 +106,8 @@ const RecordResults: React.FC = () => {
 
         try {
             setSubmitting(true);
-            await academicService.bulkCreateResults(resultsData);
+            // Use marksService for individual or bulk entries
+            await Promise.all(resultsData.map(data => marksService.createMark(data)));
             setSuccess(`Successfully recorded results for ${students.length} students`);
             setStudents([]);
             setSelectedClass('');

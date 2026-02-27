@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { BookOpen, Calendar, Clock, Download, FileText, CheckCircle, AlertCircle } from 'lucide-react';
-import academicService from '../services/academic.service';
+import assignmentService from '../services/assignment.service';
 import { useAuth } from '../context/AuthContext';
 import { Assignment, Student } from '../types/user.types';
 
@@ -17,7 +17,7 @@ const AssignmentsPage: React.FC = () => {
 
             try {
                 setLoading(true);
-                const res = await academicService.getAssignments(student.class as string, student.section);
+                const res = await assignmentService.getClassAssignments(student.class as string);
                 setAssignments(res.data || []);
             } catch (err: any) {
                 setError(err?.message || 'Failed to fetch assignments');

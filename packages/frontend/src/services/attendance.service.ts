@@ -40,9 +40,9 @@ export const attendanceService = {
     return response.data;
   },
 
-  getStudentAttendance: async (studentId: string, startDate?: string, endDate?: string): Promise<ApiResponse<Attendance[]>> => {
+  getStudentAttendance: async (studentId: string, from?: string, to?: string): Promise<ApiResponse<Attendance[]>> => {
     const response = await api.get(`/attendance/student/${studentId}`, {
-      params: { startDate, endDate },
+      params: { from, to },
     });
     return response.data;
   },
@@ -74,13 +74,20 @@ export const attendanceService = {
     return response.data;
   },
 
-  downloadStudentReport: async (studentId: string): Promise<any> => {
-    const response = await api.get(`/attendance/student/${studentId}/report`);
+  downloadStudentReport: async (studentId: string): Promise<Blob> => {
+    const response = await api.get(`/attendance/student/${studentId}/report`, {
+      responseType: 'blob',
+    });
     return response.data;
   },
 
   getTodaySummary: async (): Promise<ApiResponse<any>> => {
     const response = await api.get('/attendance/summary/today');
+    return response.data;
+  },
+
+  deleteAttendance: async (id: string): Promise<ApiResponse<void>> => {
+    const response = await api.delete(`/attendance/${id}`);
     return response.data;
   },
 };
