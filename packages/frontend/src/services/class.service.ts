@@ -25,7 +25,10 @@ export const classService = {
 
   getClassStats: async (id: string): Promise<ApiResponse<{
     totalStudents: number;
-    studentsBySection: Array<{ _id: string; count: number }>;
+    sectionCount: number;
+    subjectCount: number;
+    classTeacher?: any;
+    attendancePercentage: number;
   }>> => {
     const response = await api.get(`/classes/${id}/stats`);
     return response.data;
@@ -81,6 +84,11 @@ export const classService = {
 
   removeClassTeacher: async (id: string): Promise<ApiResponse<void>> => {
     const response = await api.delete(`/classes/${id}/remove-class-teacher`);
+    return response.data;
+  },
+
+  getClassTeacher: async (id: string): Promise<ApiResponse<any>> => {
+    const response = await api.get(`/classes/${id}/class-teacher`);
     return response.data;
   },
 

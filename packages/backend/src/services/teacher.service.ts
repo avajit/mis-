@@ -275,8 +275,8 @@ export class TeacherService {
             resource: 'teacher',
             resourceId: teacherId,
             changes: { action: 'removeClass', classId, section },
-            ip: req.ip || req.socket.remoteAddress,
-            userAgent: req.headers['user-agent'],
+            ip: req.ip || req.socket?.remoteAddress || 'unknown',
+            userAgent: req.headers['user-agent'] || 'unknown',
         });
 
         return teacher.assignedClasses;

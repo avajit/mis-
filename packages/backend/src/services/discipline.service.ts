@@ -22,7 +22,7 @@ interface DisciplineFilters {
 
 export class DisciplineService {
     /**
-     * Create a new discipline record
+     * Create a new discipline  record
      */
     static async create(
         data: Partial<IDisciplineRecord>,
@@ -282,8 +282,8 @@ export class DisciplineService {
             event: EventType.DELETE,
             resource: 'discipline',
             resourceId: id,
-            ip: req.ip || req.socket.remoteAddress,
-            userAgent: req.headers['user-agent'],
+            ip: req.ip || req.socket?.remoteAddress || 'unknown',
+            userAgent: req.headers['user-agent'] || 'unknown',
         });
     }
 

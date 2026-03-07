@@ -3,10 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Users, Calendar, BookOpen, TrendingUp } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { UserRole } from '../types/user.types';
-import { studentService } from '../services/student.service';
-import { classService } from '../services/class.service';
-import { attendanceService } from '../services/attendance.service';
-import { teacherService } from '../services/teacher.service';
+import { dashboardService } from '../services/dashboard.service';
 
 const DashboardPage: React.FC = () => {
   const { user } = useAuth();
@@ -22,35 +19,16 @@ const DashboardPage: React.FC = () => {
   useEffect(() => {
     const fetchStats = async () => {
       try {
-        if (user?.role === UserRole.PRINCIPAL) {
-          const [studentsRes, classesRes, attendanceRes] = await Promise.all([
-            studentService.getAllStudents(),
-            classService.getAllClasses(),
-            attendanceService.getTodaySummary(),
-          ]);
+        setLoading(true);
+        const res = await dashboardService.getDashboardStats();
+        const data = res?.data?.stats;
 
+        if (data) {
           setStats({
-            totalStudents: studentsRes.meta?.total || studentsRes.count || 0,
-            totalClasses: classesRes.meta?.total || classesRes.count || 0,
-            todayAttendance: attendanceRes.data?.attendancePercentage || 0,
-            attendanceRate: 85, // Static for now or could be calculated
-          });
-        } else if (user?.role === UserRole.TEACHER) {
-          const res = await teacherService.getDashboardSummary(user.id);
-          const data = res.data;
-          setStats({
-            totalStudents: data.stats.totalStudents || 0,
-            totalClasses: data.stats.assignedClassesCount || 0,
-            todayAttendance: data.stats.todayClasses || 0,
-            attendanceRate: 90, // Example
-          });
-        } else if (user?.role === UserRole.STUDENT) {
-          const attendanceRes = await attendanceService.getAttendanceStats(user.id);
-          setStats({
-            totalStudents: 1,
-            totalClasses: 1,
-            todayAttendance: attendanceRes.data?.presentDays || 0,
-            attendanceRate: attendanceRes.data?.attendancePercentage || 0,
+            totalStudents: data.totalStudents || 0,
+            totalClasses: data.totalClasses || data.assignedClassesCount || 0,
+            todayAttendance: data.todayAttendanceRate || data.todayClasses || 0,
+            attendanceRate: data.classAverage || 85,
           });
         }
       } catch (error) {
@@ -60,7 +38,7 @@ const DashboardPage: React.FC = () => {
       }
     };
 
-    fetchStats();
+    if (user) fetchStats();
   }, [user]);
 
   const getWelcomeMessage = () => {

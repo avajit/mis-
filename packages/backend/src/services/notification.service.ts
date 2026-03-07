@@ -6,6 +6,7 @@ import { formatDate } from '../utils/helpers';
 import { INotification, NotificationType } from '../types';
 import { ApiError } from '../utils/ApiError';
 import { User } from '../models/User.model';
+import { messagingProvider } from '../utils/messageProvider';
 
 interface NotificationFilters {
   read?: boolean;
@@ -228,5 +229,18 @@ export class NotificationService {
       console.error('Failed to send password reset email:', error);
       return false;
     }
+  }
+  /**
+   * Send SMS via Messaging Provider
+   */
+  static async sendSMS(to: string, body: string): Promise<boolean> {
+    return await messagingProvider.sendSMS(to, body);
+  }
+
+  /**
+   * Send WhatsApp via Messaging Provider
+   */
+  static async sendWhatsApp(to: string, body: string): Promise<boolean> {
+    return await messagingProvider.sendWhatsApp(to, body);
   }
 }

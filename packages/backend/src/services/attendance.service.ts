@@ -43,8 +43,8 @@ export class AttendanceService {
           event: EventType.UPDATE,
           resource: 'attendance',
           resourceId: existingAttendance._id.toString(),
-          ip: req.ip || req.socket.remoteAddress,
-          userAgent: req.headers['user-agent'],
+          ip: req.ip || req.socket?.remoteAddress || 'unknown',
+          userAgent: req.headers['user-agent'] || 'unknown',
         });
       }
 
@@ -77,8 +77,8 @@ export class AttendanceService {
         event: EventType.CREATE,
         resource: 'attendance',
         resourceId: attendance._id.toString(),
-        ip: req.ip || req.socket.remoteAddress,
-        userAgent: req.headers['user-agent'],
+        ip: req.ip || req.socket?.remoteAddress || 'unknown',
+        userAgent: req.headers['user-agent'] || 'unknown',
       });
     }
 
@@ -267,8 +267,8 @@ export class AttendanceService {
       event: EventType.DELETE,
       resource: 'attendance',
       resourceId: id,
-      ip: req.ip || req.socket.remoteAddress,
-      userAgent: req.headers['user-agent'],
+      ip: req.ip || req.socket?.remoteAddress || 'unknown',
+      userAgent: req.headers['user-agent'] || 'unknown',
     });
   }
 }

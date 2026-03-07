@@ -19,7 +19,7 @@ import {
 
 export class AcademicService {
     /**
-     * ASSIGNMENTS
+     * ASSIGNMvENTS
      */
     static async createAssignment(data: Partial<IAssignment>, req: Request) {
         const assignment = await Assignment.create({

@@ -77,6 +77,49 @@ export enum EventType {
   VACATION = 'vacation',
 }
 
+export enum FeeFrequency {
+  MONTHLY = 'monthly',
+  QUARTERLY = 'quarterly',
+  ANNUALLY = 'annually',
+  ONE_TIME = 'one-time',
+}
+
+export enum FeePaymentStatus {
+  PENDING = 'pending',
+  PAID = 'paid',
+  PARTIAL = 'partial',
+  OVERDUE = 'overdue',
+}
+
+export enum PaymentMethod {
+  CASH = 'cash',
+  ONLINE = 'online',
+  CHEQUE = 'cheque',
+  BANK_TRANSFER = 'bank-transfer',
+}
+
+export enum ExamTerm {
+  FIRST_TERM = 'first-term',
+  SECOND_TERM = 'second-term',
+  MID_TERM = 'mid-term',
+  FINAL = 'final',
+}
+
+export enum ExamType {
+  PERIODIC = 'periodic',
+  HALF_YEARLY = 'half-yearly',
+  FINAL = 'final',
+  COMPETITIVE = 'competitive',
+  OTHER = 'other',
+}
+
+export enum ExamStatus {
+  SCHEDULED = 'scheduled',
+  ONGOING = 'ongoing',
+  COMPLETED = 'completed',
+  RESULTS_DECLARED = 'results-declared',
+}
+
 // ====================
 // INTERFACES
 // ====================
@@ -348,6 +391,91 @@ export interface IAuditLog {
   userAgent: string;
   timestamp: Date;
   createdAt: Date;
+}
+
+export interface IFeeStructure {
+  name: string;
+  amount: number;
+  class: mongoose.Types.ObjectId;
+  academicYear: string;
+  frequency: FeeFrequency;
+  dueDay?: number;
+  isOptional: boolean;
+  description?: string;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface IFeePayment {
+  student: mongoose.Types.ObjectId;
+  feeStructure: mongoose.Types.ObjectId;
+  amount: number;
+  paidAmount: number;
+  dueDate: Date;
+  paidDate?: Date;
+  status: FeePaymentStatus;
+  paymentMethod?: PaymentMethod;
+  transactionId?: string;
+  receiptNumber?: string;
+  remarks?: string;
+  collectedBy?: mongoose.Types.ObjectId;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface IReportCard {
+  student: mongoose.Types.ObjectId;
+  class: mongoose.Types.ObjectId;
+  academicYear: string;
+  examName: string;
+  term: ExamTerm;
+  results: Array<{
+    subject: string;
+    marksObtained: number;
+    totalMarks: number;
+    grade: string;
+    remarks?: string;
+  }>;
+  totalMarks: number;
+  obtainedMarks: number;
+  percentage: number;
+  overallGrade: string;
+  attendanceDays?: number;
+  totalAttendanceDays?: number;
+  teacherRemarks?: string;
+  status: 'draft' | 'published';
+  publishedAt?: Date;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface IExam {
+  name: string;
+  type: ExamType;
+  academicYear: string;
+  term: ExamTerm;
+  startDate: Date;
+  endDate: Date;
+  description?: string;
+  status: ExamStatus;
+  createdBy: mongoose.Types.ObjectId;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface IExamSchedule {
+  exam: mongoose.Types.ObjectId;
+  class: mongoose.Types.ObjectId;
+  subject: string;
+  date: Date;
+  startTime: string; // HH:mm
+  endTime: string; // HH:mm
+  roomNumber?: string;
+  maxMarks: number;
+  passingMarks: number;
+  invigilator?: string;
+  createdAt: Date;
+  updatedAt: Date;
 }
 
 // ====================

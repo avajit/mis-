@@ -8,7 +8,7 @@ const LeaveManagementPage: React.FC = () => {
     const { user } = useAuth();
     const [leaves, setLeaves] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
-    const [showApplyModal, setShowApplyModal] = useState(false);
+    // const [showApplyModal, setShowApplyModal] = useState(false);
 
     useEffect(() => {
         fetchLeaves();
@@ -48,7 +48,7 @@ const LeaveManagementPage: React.FC = () => {
                 </div>
                 {user?.role === UserRole.TEACHER && (
                     <button
-                        onClick={() => setShowApplyModal(true)}
+                        onClick={() => alert('Apply Leave form pending implementation')}
                         className="bg-primary-600 text-white px-4 py-2 rounded-lg flex items-center gap-2"
                     >
                         <Plus className="h-4 w-4" /> Apply Leave

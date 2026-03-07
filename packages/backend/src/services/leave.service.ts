@@ -22,12 +22,12 @@ export class LeaveService {
             resource: 'leave',
             resourceId: leave._id.toString(),
             changes: data,
-            ip: req.ip || req.socket.remoteAddress,
-            userAgent: req.headers['user-agent'],
+            ip: req.ip || req.socket?.remoteAddress || 'unknown',
+            userAgent: req.headers['user-agent'] || 'unknown',
         });
 
         // Notify Principals
-        // (In a real app, you'd find all principals or specific admins)
+        // (In a real app,  you'd find all principals or specific admins)
 
         return leave;
     }
@@ -60,8 +60,8 @@ export class LeaveService {
             resource: 'leave',
             resourceId: id,
             changes: { status, remarks },
-            ip: req.ip || req.socket.remoteAddress,
-            userAgent: req.headers['user-agent'],
+            ip: req.ip || req.socket?.remoteAddress || 'unknown',
+            userAgent: req.headers['user-agent'] || 'unknown',
         });
 
         // Notify Teacher

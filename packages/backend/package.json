@@ -7,8 +7,6 @@
     "dev": "ts-node-dev --respawn --transpile-only --exit-child src/server.ts",
     "build": "tsc",
     "start": "node dist/server.js",
-    "seed": "ts-node src/scripts/seed.ts",
-    "seed:reset": "ts-node src/scripts/seed.ts --reset",
     "prod": "NODE_ENV=production node dist/server.js",
     "lint": "eslint src/**/*.ts",
     "format": "prettier --write src/**/*.ts",

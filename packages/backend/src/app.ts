@@ -8,6 +8,7 @@ import path from 'path';
 
 // Config
 import config from './config/env';
+import bootstrap from './utils/bootstrap';
 
 // Middleware
 import {
@@ -46,15 +47,23 @@ import marksRoutes from './routes/marks.routes';
 import freeSlotRoutes from './routes/freeSlot.routes';
 import sectionRoutes from './routes/section.routes';
 import classSubjectRoutes from './routes/classSubject.routes';
-import subjectRoutes from './routes/subject.routes'; // I'll create this too if needed, but for now just these
+import subjectRoutes from './routes/subject.routes';
+import feeRoutes from './routes/fee.routes';
+import reportCardRoutes from './routes/reportCard.routes';
+import examRoutes from './routes/exam.routes';
+import dashboardRoutes from './routes/dashboard.routes';
+import admissionRoutes from './routes/admission.routes';
+import libraryRoutes from './routes/library.routes';
 
 class App {
   public app: Application;
 
   constructor() {
     this.app = express();
+  }
 
-    this.initializeDatabase();
+  public async initialize(): Promise<void> {
+    await this.initializeDatabase();
     this.initializeMiddleware();
     this.initializeRoutes();
     this.initializeErrorHandling();
@@ -70,6 +79,9 @@ class App {
 
       await mongoose.connect(mongoUri);
       console.log(`✅ MongoDB Connected: ${mongoose.connection.host}`);
+
+      // Auto-bootstrap Principal if DB is empty
+      await bootstrap();
 
       mongoose.connection.on('error', (error) => {
         console.error('❌ MongoDB connection error:', error);
@@ -165,6 +177,12 @@ class App {
     this.app.use('/api/notifications', notificationRoutes);
     this.app.use('/api/academic', academicRoutes);
     this.app.use('/api/audit-logs', auditLogRoutes);
+    this.app.use('/api/fees', feeRoutes);
+    this.app.use('/api/report-cards', reportCardRoutes);
+    this.app.use('/api/exams', examRoutes);
+    this.app.use('/api/dashboard', dashboardRoutes);
+    this.app.use('/api/admissions', admissionRoutes);
+    this.app.use('/api/library', libraryRoutes);
     this.app.use('/api/upload', uploadRoutes);
     this.app.use('/api/sections', sectionRoutes);
     this.app.use('/api/class-subjects', classSubjectRoutes);

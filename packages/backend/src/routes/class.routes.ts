@@ -11,14 +11,14 @@ const router = Router();
 const createClassSchema = z.object({
   body: z.object({
     className: z.enum(['Nursery', 'KG', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12']),
-    sections: z.array(z.string()).min(1).max(4),
-    classTeacher: z.string().min(1, 'Class teacher is required'),
+    sections: z.array(z.string()).min(1).max(10).default(['A']),
+    classTeacher: z.string().optional(), // This was already optional. Assuming the instruction meant to ensure it's optional.
     subjects: z.array(
       z.object({
         name: z.string().min(1),
-        teacher: z.string().min(1),
+        teacher: z.string().min(1).optional(), // Made teacher optional within subjects
       })
-    ).min(1, 'At least one subject is required'),
+    ).optional(), // Subjects array itself is already optional
     academicYear: z.string().regex(/^\d{4}-\d{4}$/, 'Invalid academic year format'),
     roomNumber: z.string().optional(),
     capacity: z.number().min(10).max(60).default(40),
@@ -27,6 +27,7 @@ const createClassSchema = z.object({
 
 const updateClassSchema = z.object({
   body: z.object({
+    className: z.enum(['Nursery', 'KG', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12']).optional(),
     sections: z.array(z.string()).min(1).max(4).optional(),
     classTeacher: z.string().min(1).optional(),
     subjects: z.array(

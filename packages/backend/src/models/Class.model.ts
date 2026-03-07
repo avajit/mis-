@@ -16,7 +16,7 @@ const classSchema = new Schema<IClassDocument>(
     classTeacher: {
       type: Schema.Types.ObjectId,
       ref: 'User',
-      required: [true, 'Class teacher is required'],
+      required: false,
     },
     academicYear: {
       type: String,

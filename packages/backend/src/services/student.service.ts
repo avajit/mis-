@@ -63,8 +63,8 @@ export class StudentService {
       resource: 'student',
       resourceId: student._id.toString(),
       changes: studentData,
-      ip: req.ip || req.socket.remoteAddress,
-      userAgent: req.headers['user-agent'],
+      ip: req.ip || req.socket?.remoteAddress || 'unknown',
+      userAgent: req.headers['user-agent'] || 'unknown',
     });
 
     // Create welcome notification
@@ -108,8 +108,8 @@ export class StudentService {
         before: oldData,
         after: student,
       },
-      ip: req.ip || req.socket.remoteAddress,
-      userAgent: req.headers['user-agent'],
+      ip: req.ip || req.socket?.remoteAddress || 'unknown',
+      userAgent: req.headers['user-agent'] || 'unknown',
     });
 
     return student;

@@ -1,5 +1,0 @@
-﻿src/__tests__/auth.integration.test.ts(6,1): error TS6133: 'jwt' is declared but its value is never read.
-src/__tests__/auth.integration.test.ts(7,1): error TS6133: 'config' is declared but its value is never read.
-src/__tests__/auth.integration.test.ts(96,15): error TS6133: 'res' is declared but its value is never read.
-src/__tests__/auth.service.test.ts(41,15): error TS6133: 'user' is declared but its value is never read.
-src/controllers/auth.controller.ts(177,11): error TS6133: '_token' is declared but its value is never read.

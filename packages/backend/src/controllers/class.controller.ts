@@ -1,35 +1,13 @@
 import { Request, Response } from 'express';
-import { Class } from '../models/Class.model';
-import { Section } from '../models/Section.model';
-import { ClassSubject } from '../models/ClassSubject.model';
-import { Teacher } from '../models/Teacher.model';
-import { Student } from '../models/Student.model';
+import { ClassService } from '../services/class.service';
 import { asyncHandler } from '../utils/asyncHandler';
-import { ApiError } from '../utils/ApiError';
 
 export class ClassController {
+  /**
+   * CORE CLASS MANAGEMENT
+   */
   static createClass = asyncHandler(async (req: Request, res: Response) => {
-    const { className, academicYear, classTeacher, roomNumber, capacity } = req.body;
-
-    // Check if class already exists for this academic year
-    const existingClass = await Class.findOne({ className, academicYear });
-    if (existingClass) {
-      throw new ApiError(400, `Class ${className} already exists for academic year ${academicYear}`);
-    }
-
-    const teacher = await Teacher.findById(classTeacher);
-    if (!teacher) {
-      throw new ApiError(404, 'Teacher not found');
-    }
-
-    const newClass = await Class.create({
-      className,
-      academicYear,
-      classTeacher,
-      roomNumber,
-      capacity: capacity || 40,
-    });
-
+    const newClass = await ClassService.createClass(req.body, req);
     res.status(201).json({
       success: true,
       statusCode: 201,
@@ -39,16 +17,7 @@ export class ClassController {
   });
 
   static getAllClasses = asyncHandler(async (req: Request, res: Response) => {
-    const { academicYear } = req.query;
-
-    const filter: any = {};
-    if (academicYear) filter.academicYear = academicYear;
-
-    const classes = await Class.find(filter)
-      .populate('classTeacher', 'fullName teacherId email')
-      .populate('sectionList')
-      .sort({ className: 1 });
-
+    const classes = await ClassService.getAllClasses(req.query);
     res.status(200).json({
       success: true,
       statusCode: 200,
@@ -59,16 +28,7 @@ export class ClassController {
   });
 
   static getClassById = asyncHandler(async (req: Request, res: Response) => {
-    const classData = await Class.findById(req.params.id)
-      .populate('classTeacher', 'fullName email')
-      .populate('sectionList')
-      .populate({
-        path: 'subjectList',
-        populate: { path: 'teacher', select: 'fullName' }
-      });
-
-    if (!classData) throw new ApiError(404, 'Class not found');
-
+    const classData = await ClassService.getClassById(req.params.id);
     res.status(200).json({
       success: true,
       statusCode: 200,
@@ -78,17 +38,7 @@ export class ClassController {
   });
 
   static updateClass = asyncHandler(async (req: Request, res: Response) => {
-    const updates = req.body;
-    if (updates.academicYear) delete updates.academicYear;
-
-    const classData = await Class.findByIdAndUpdate(
-      req.params.id,
-      updates,
-      { new: true, runValidators: true }
-    ).populate('classTeacher', 'fullName');
-
-    if (!classData) throw new ApiError(404, 'Class not found');
-
+    const classData = await ClassService.updateClass(req.params.id, req.body, req);
     res.status(200).json({
       success: true,
       statusCode: 200,
@@ -98,19 +48,7 @@ export class ClassController {
   });
 
   static deleteClass = asyncHandler(async (req: Request, res: Response) => {
-    const classData = await Class.findByIdAndDelete(req.params.id);
-    if (!classData) throw new ApiError(404, 'Class not found');
-
-    // Remove class from teacher's assigned classes
-    await Teacher.updateOne(
-      { _id: classData.classTeacher },
-      { $pull: { assignedClasses: { class: classData._id } } }
-    );
-
-    // Also delete sections and class-subjects
-    await Section.deleteMany({ class: classData._id });
-    await ClassSubject.deleteMany({ class: classData._id });
-
+    await ClassService.deleteClass(req.params.id, req);
     res.status(200).json({
       success: true,
       statusCode: 200,
@@ -120,41 +58,20 @@ export class ClassController {
   });
 
   static getClassesForDropdown = asyncHandler(async (_req: Request, res: Response) => {
-    const classes = await Class.find({})
-      .select('className academicYear')
-      .sort({ className: 1 });
-
-    const formattedClasses = classes.map(cls => ({
-      _id: cls._id,
-      label: `Class ${cls.className} (${cls.academicYear})`,
-      className: cls.className,
-      academicYear: cls.academicYear,
-    }));
-
+    const classes = await ClassService.getClassesForDropdown();
     res.status(200).json({
       success: true,
       statusCode: 200,
-      data: formattedClasses,
+      data: classes,
       timestamp: new Date().toISOString(),
     });
   });
 
-  // Section Management
+  /**
+   * SECTION MANAGEMENT
+   */
   static createSection = asyncHandler(async (req: Request, res: Response) => {
-    const { id } = req.params; // Class ID
-    const { name, roomNumber, capacity, academicYear } = req.body;
-
-    const classData = await Class.findById(id);
-    if (!classData) throw new ApiError(404, 'Class not found');
-
-    const section = await Section.create({
-      class: id as any,
-      name,
-      roomNumber,
-      capacity,
-      academicYear: academicYear || classData.academicYear,
-    });
-
+    const section = await ClassService.createSection(req.params.id, req.body, req);
     res.status(201).json({
       success: true,
       statusCode: 201,
@@ -164,9 +81,7 @@ export class ClassController {
   });
 
   static getSections = asyncHandler(async (req: Request, res: Response) => {
-    const { id } = req.params; // Class ID
-    const sections = await Section.find({ class: id }).sort({ name: 1 });
-
+    const sections = await ClassService.getSectionsByClass(req.params.id);
     res.status(200).json({
       success: true,
       statusCode: 200,
@@ -177,14 +92,7 @@ export class ClassController {
   });
 
   static updateSection = asyncHandler(async (req: Request, res: Response) => {
-    const { sectionId } = req.params;
-    const section = await Section.findByIdAndUpdate(
-      sectionId,
-      req.body,
-      { new: true, runValidators: true }
-    );
-    if (!section) throw new ApiError(404, 'Section not found');
-
+    const section = await ClassService.updateSection(req.params.sectionId, req.body, req);
     res.status(200).json({
       success: true,
       statusCode: 200,
@@ -194,15 +102,7 @@ export class ClassController {
   });
 
   static deleteSection = asyncHandler(async (req: Request, res: Response) => {
-    const { sectionId } = req.params;
-    const section = await Section.findByIdAndDelete(sectionId);
-    if (!section) throw new ApiError(404, 'Section not found');
-
-    // Remove from students
-    await Student.updateMany({ sectionId }, { $unset: { sectionId: 1 } });
-    // Remove class-subjects
-    await ClassSubject.deleteMany({ section: sectionId });
-
+    await ClassService.deleteSection(req.params.sectionId, req);
     res.status(200).json({
       success: true,
       statusCode: 200,
@@ -211,33 +111,21 @@ export class ClassController {
     });
   });
 
-  // Teacher Assignment
+  /**
+   * TEACHER ASSIGNMENT
+   */
   static assignClassTeacher = asyncHandler(async (req: Request, res: Response) => {
-    const { id } = req.params; // Class ID
-    const { teacherId } = req.body;
-
-    const teacher = await Teacher.findById(teacherId);
-    if (!teacher) throw new ApiError(404, 'Teacher not found');
-
-    const classData = await Class.findByIdAndUpdate(
-      id,
-      { classTeacher: teacherId },
-      { new: true }
-    ).populate('classTeacher', 'fullName');
-
+    const classData = await ClassService.assignClassTeacher(req.params.id, req.body.teacherId, req);
     res.status(200).json({
       success: true,
       statusCode: 200,
-      message: 'Class teacher assigned successfully',
       data: classData,
       timestamp: new Date().toISOString(),
     });
   });
 
   static removeClassTeacher = asyncHandler(async (req: Request, res: Response) => {
-    const { id } = req.params;
-    await Class.findByIdAndUpdate(id, { $unset: { classTeacher: 1 } });
-
+    await ClassService.removeClassTeacher(req.params.id, req);
     res.status(200).json({
       success: true,
       statusCode: 200,
@@ -247,10 +135,7 @@ export class ClassController {
   });
 
   static getClassTeacher = asyncHandler(async (req: Request, res: Response) => {
-    const classData = await Class.findById(req.params.id)
-      .populate('classTeacher', 'fullName email teacherId specialization');
-    if (!classData) throw new ApiError(404, 'Class not found');
-
+    const classData = await ClassService.getClassById(req.params.id);
     res.status(200).json({
       success: true,
       statusCode: 200,
@@ -259,13 +144,11 @@ export class ClassController {
     });
   });
 
-  // Subject Mapping
+  /**
+   * SUBJECT MAPPING
+   */
   static getClassSubjects = asyncHandler(async (req: Request, res: Response) => {
-    const { id } = req.params;
-    const subjects = await ClassSubject.find({ class: id })
-      .populate('subject', 'name code')
-      .populate('teacher', 'fullName');
-
+    const subjects = await ClassService.getClassSubjects(req.params.id);
     res.status(200).json({
       success: true,
       statusCode: 200,
@@ -275,19 +158,7 @@ export class ClassController {
   });
 
   static assignSubjectToClass = asyncHandler(async (req: Request, res: Response) => {
-    const { classId, sectionId, subjectId, teacherId, academicYear } = req.body;
-
-    const classData = await Class.findById(classId);
-    if (!classData) throw new ApiError(404, 'Class not found');
-
-    const classSubject = await ClassSubject.create({
-      class: classId,
-      section: sectionId,
-      subject: subjectId,
-      teacher: teacherId,
-      academicYear: academicYear || classData.academicYear,
-    });
-
+    const classSubject = await ClassService.assignSubjectToClass(req.body, req);
     res.status(201).json({
       success: true,
       statusCode: 201,
@@ -297,10 +168,7 @@ export class ClassController {
   });
 
   static removeSubject = asyncHandler(async (req: Request, res: Response) => {
-    const { id } = req.params; // ClassSubject ID
-    const result = await ClassSubject.findByIdAndDelete(id);
-    if (!result) throw new ApiError(404, 'Subject mapping not found');
-
+    await ClassService.removeSubjectMapping(req.params.id, req);
     res.status(200).json({
       success: true,
       statusCode: 200,
@@ -309,13 +177,11 @@ export class ClassController {
     });
   });
 
-  // Students & Stats
+  /**
+   * STUDENTS & STATS
+   */
   static getSectionStudents = asyncHandler(async (req: Request, res: Response) => {
-    const { sectionId } = req.params;
-    const students = await Student.find({ sectionId, isActive: true })
-      .select('fullName rollNumber studentId email')
-      .sort({ rollNumber: 1 });
-
+    const students = await ClassService.getSectionStudents(req.params.sectionId);
     res.status(200).json({
       success: true,
       statusCode: 200,
@@ -326,11 +192,7 @@ export class ClassController {
   });
 
   static getClassStudents = asyncHandler(async (req: Request, res: Response) => {
-    const { id } = req.params; // Class ID
-    const students = await Student.find({ class: id, isActive: true })
-      .select('fullName rollNumber studentId section email')
-      .sort({ section: 1, rollNumber: 1 });
-
+    const students = await ClassService.getClassStudents(req.params.id);
     res.status(200).json({
       success: true,
       statusCode: 200,
@@ -341,29 +203,15 @@ export class ClassController {
   });
 
   static getClassStats = asyncHandler(async (req: Request, res: Response) => {
-    const classId = req.params.id;
-
-    const [totalStudents, sectionCount, subjectCount] = await Promise.all([
-      Student.countDocuments({ class: classId, isActive: true }),
-      Section.countDocuments({ class: classId }),
-      ClassSubject.countDocuments({ class: classId })
-    ]);
-
-    const classData = await Class.findById(classId).populate('classTeacher', 'fullName');
-
+    const stats = await ClassService.getClassStats(req.params.id);
     res.status(200).json({
       success: true,
       statusCode: 200,
-      data: {
-        totalStudents,
-        sectionCount,
-        subjectCount,
-        classTeacher: classData?.classTeacher,
-        attendancePercentage: 85, // Placeholder or calculate if possible
-      },
+      data: stats,
       timestamp: new Date().toISOString(),
     });
   });
 }
 
 export default ClassController;
+

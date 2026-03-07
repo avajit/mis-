@@ -10,6 +10,11 @@ const LoginPage = lazy(() => import('./pages/LoginPage'));
 const DashboardPage = lazy(() => import('./pages/DashboardPage'));
 const StudentsPage = lazy(() => import('./pages/StudentsPage'));
 const AttendancePage = lazy(() => import('./pages/AttendancePage'));
+const ReportCardPage = lazy(() => import('./pages/ReportCardPage'));
+const ExamManagementPage = lazy(() => import('./pages/ExamManagementPage'));
+const AdmissionManagementPage = lazy(() => import('./pages/AdmissionManagementPage'));
+const LibraryManagementPage = lazy(() => import('./pages/LibraryManagementPage'));
+const FeeManagementPage = lazy(() => import('./pages/FeeManagementPage'));
 const StudentProfilePage = lazy(() => import('./pages/StudentProfilePage'));
 const ClassesPage = lazy(() => import('./pages/ClassesPage'));
 const TeachersPage = lazy(() => import('./pages/TeachersPage'));
@@ -155,6 +160,56 @@ const router = createBrowserRouter([
           <ProtectedRoute allowedRoles={[UserRole.PRINCIPAL, UserRole.TEACHER, UserRole.STUDENT]}>
             <Suspense fallback={<LoadingSpinner />}>
               <AttendancePage />
+            </Suspense>
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'reports',
+        element: (
+          <ProtectedRoute allowedRoles={[UserRole.PRINCIPAL, UserRole.TEACHER, UserRole.STUDENT]}>
+            <Suspense fallback={<LoadingSpinner />}>
+              <ReportCardPage />
+            </Suspense>
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'exams',
+        element: (
+          <ProtectedRoute allowedRoles={[UserRole.PRINCIPAL, UserRole.TEACHER, UserRole.STUDENT]}>
+            <Suspense fallback={<LoadingSpinner />}>
+              <ExamManagementPage />
+            </Suspense>
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'admissions',
+        element: (
+          <ProtectedRoute allowedRoles={[UserRole.PRINCIPAL]}>
+            <Suspense fallback={<LoadingSpinner />}>
+              <AdmissionManagementPage />
+            </Suspense>
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'library',
+        element: (
+          <ProtectedRoute allowedRoles={[UserRole.PRINCIPAL, UserRole.TEACHER, UserRole.STUDENT]}>
+            <Suspense fallback={<LoadingSpinner />}>
+              <LibraryManagementPage />
+            </Suspense>
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'fees',
+        element: (
+          <ProtectedRoute allowedRoles={[UserRole.PRINCIPAL, UserRole.TEACHER, UserRole.STUDENT]}>
+            <Suspense fallback={<LoadingSpinner />}>
+              <FeeManagementPage />
             </Suspense>
           </ProtectedRoute>
         ),

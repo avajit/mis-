@@ -1,8 +1,0 @@
-﻿src/controllers/remark.controller.ts(17,15): error TS6133: 'remark' is declared but its value is never read.
-src/routes/subject.routes.ts(14,25): error TS6133: 'req' is declared but its value is never read.
-src/services/leave.service.ts(5,60): error TS6133: 'UserRole' is declared but its value is never read.
-src/services/staffAttendance.service.ts(4,39): error TS6133: 'AttendanceStatus' is declared but its value is never read.
-src/services/staffAttendance.service.ts(5,1): error TS6133: 'ApiError' is declared but its value is never read.
-src/services/student.service.ts(23,10): error TS18048: 'classData.sections' is possibly 'undefined'.
-src/services/student.service.ts(271,10): error TS18048: 'newClass.sections' is possibly 'undefined'.
-src/services/teacher.service.ts(301,16): error TS6133: 'classes' is declared but its value is never read.

@@ -30,6 +30,7 @@ process.on('SIGINT', () => {
 const startServer = async () => {
   try {
     const app = new App();
+    await app.initialize();
     const server = app.app;
 
     server.listen(config.port, config.host, () => {
@@ -46,7 +47,7 @@ const startServer = async () => {
     // Graceful shutdown
     const gracefulShutdown = async () => {
       console.log('\n📦 Received shutdown signal. Cleaning up...');
-      
+
       try {
         await app.close();
         console.log('✅ Database connections closed');
@@ -62,7 +63,7 @@ const startServer = async () => {
     process.on('SIGINT', gracefulShutdown);
 
   } catch (error) {
-    console.error('❌ Failed to start server:', error);
+    console.error('❌ Failed  to  start   server:', error);
     process.exit(1);
   }
 };

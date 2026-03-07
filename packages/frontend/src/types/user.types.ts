@@ -307,3 +307,55 @@ export interface TwoFactorData {
   secret?: string;
   code?: string;
 }
+
+export enum FeeFrequency {
+  MONTHLY = 'monthly',
+  QUARTERLY = 'quarterly',
+  ANNUALLY = 'annually',
+  ONE_TIME = 'one-time',
+}
+
+export enum FeePaymentStatus {
+  PENDING = 'pending',
+  PAID = 'paid',
+  PARTIAL = 'partial',
+  OVERDUE = 'overdue',
+}
+
+export enum PaymentMethod {
+  CASH = 'cash',
+  ONLINE = 'online',
+  CHEQUE = 'cheque',
+  BANK_TRANSFER = 'bank-transfer',
+}
+
+export interface FeeStructure {
+  _id: string;
+  name: string;
+  amount: number;
+  class: string | Class;
+  academicYear: string;
+  frequency: FeeFrequency;
+  dueDay?: number;
+  isOptional: boolean;
+  description?: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface FeePayment {
+  _id: string;
+  student: string | Student;
+  feeStructure: string | FeeStructure;
+  amount: number;
+  paidAmount: number;
+  dueDate: string;
+  paidDate?: string;
+  status: FeePaymentStatus;
+  paymentMethod?: PaymentMethod;
+  transactionId?: string;
+  receiptNumber?: string;
+  remarks?: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
